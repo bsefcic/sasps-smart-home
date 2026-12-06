@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import ro.upb.sasps.smarthome.contracts.CommandResult;
 import ro.upb.sasps.smarthome.contracts.HomeCommand;
 import ro.upb.sasps.smarthome.contracts.HomeSnapshot;
+import ro.upb.sasps.smarthome.contracts.HouseholdMember;
+import ro.upb.sasps.smarthome.contracts.HouseholdResult;
 import ro.upb.sasps.smarthome.contracts.NestedSceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneResult;
@@ -41,6 +43,38 @@ public final class HomeSession {
   public synchronized ExecutionResponse reportMotion(MotionReading reading) {
     requireSuccess(home.reportMotion(reading.sensorId(), reading.motion()));
     return new ExecutionResponse(true, 1, home.getSnapshot());
+  }
+
+  public synchronized MemberView.ListResponse members(String requester) {
+    return list(home.members(requester));
+  }
+
+  public synchronized MemberView.SingleResponse member(String requester, String name) {
+    HouseholdResult result = home.member(requester, name);
+    requireSuccess(result.result());
+    return new MemberView.SingleResponse(true, MemberView.of(result.members().get(0)));
+  }
+
+  public synchronized MemberView.ListResponse addMember(String requester, HouseholdMember member) {
+    return list(home.addMember(requester, member));
+  }
+
+  public synchronized MemberView.ListResponse changeMemberRole(
+      String requester, HouseholdMember member) {
+    return list(home.changeMemberRole(requester, member));
+  }
+
+  public synchronized MemberView.ListResponse removeMember(String requester, String name) {
+    return list(home.removeMember(requester, name));
+  }
+
+  public synchronized MemberView.ListResponse transferOwnership(String requester, String newOwner) {
+    return list(home.transferOwnership(requester, newOwner));
+  }
+
+  private static MemberView.ListResponse list(HouseholdResult result) {
+    requireSuccess(result.result());
+    return new MemberView.ListResponse(true, MemberView.of(result.members()));
   }
 
   private static void requireSuccess(CommandResult result) {
