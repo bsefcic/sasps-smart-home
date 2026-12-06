@@ -2,6 +2,7 @@ package ro.upb.sasps.smarthome.contracts;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /** Only public input constraints, never inventory lookup or orchestration. */
@@ -36,6 +37,13 @@ public final class ContractChecks {
         || entries.stream().anyMatch(Objects::isNull)) {
       throw new IllegalArgumentException("commands must contain 1–50 nonnull commands");
     }
+  }
+
+  public static String normalizeMemberName(String name) {
+    if (name == null || !name.matches("[A-Za-z][A-Za-z0-9]{0,63}")) {
+      throw new IllegalArgumentException("member name must match [A-Za-z][A-Za-z0-9]{0,63}");
+    }
+    return name.toLowerCase(Locale.ROOT);
   }
 
   private static void requireId(String id, String field) {
