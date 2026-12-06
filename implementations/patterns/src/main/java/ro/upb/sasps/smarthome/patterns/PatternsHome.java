@@ -3,13 +3,19 @@ package ro.upb.sasps.smarthome.patterns;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import ro.upb.sasps.smarthome.contracts.CommandResult;
+import ro.upb.sasps.smarthome.contracts.ContractChecks;
 import ro.upb.sasps.smarthome.contracts.DeviceSnapshot;
 import ro.upb.sasps.smarthome.contracts.HomeCommand;
 import ro.upb.sasps.smarthome.contracts.HomeSnapshot;
+import ro.upb.sasps.smarthome.contracts.HouseholdMember;
+import ro.upb.sasps.smarthome.contracts.HouseholdResult;
 import ro.upb.sasps.smarthome.contracts.LightSnapshot;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 import ro.upb.sasps.smarthome.contracts.NestedSceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneResult;
@@ -27,6 +33,8 @@ public final class PatternsHome implements SmartHome {
   private final Map<String, Thermostat> thermostats = new LinkedHashMap<>();
 
   private final Map<String, MotionSensor> motionSensors = new LinkedHashMap<>();
+
+  private final Household household = new Household();
 
   public PatternsHome() {
     Light light = new VendorALightAdapter(new VendorALight("living-light"));
@@ -88,6 +96,86 @@ public final class PatternsHome implements SmartHome {
     }
     compiler.scene().execute();
     return SceneResult.success(compiler.commandCount());
+  }
+
+  @Override
+  public HouseholdResult members(String requester) {
+    return asMember(requester, members -> list(members.members()));
+  }
+
+  @Override
+  public HouseholdResult member(String requester, String name) {
+    String key = ContractChecks.normalizeMemberName(name);
+    return asMember(
+        requester,
+        members ->
+            members
+                .roleOf(key)
+                .map(role -> HouseholdResult.success(List.of(new HouseholdMember(key, role))))
+                .orElseGet(() -> HouseholdResult.failure(CommandResult.unknownMember(key))));
+  }
+
+  @Override
+  public HouseholdResult addMember(String requester, HouseholdMember member) {
+    Objects.requireNonNull(member, "member");
+    return asMember(
+        requester,
+        members -> {
+          members.add(member.name(), member.role());
+          return list(household.members());
+        });
+  }
+
+  @Override
+  public HouseholdResult changeMemberRole(String requester, HouseholdMember member) {
+    Objects.requireNonNull(member, "member");
+    return asMember(
+        requester,
+        members -> {
+          members.changeRole(member.name(), member.role());
+          return list(household.members());
+        });
+  }
+
+  @Override
+  public HouseholdResult removeMember(String requester, String name) {
+    String key = ContractChecks.normalizeMemberName(name);
+    return asMember(
+        requester,
+        members ->
+            members.remove(key)
+                ? list(household.members())
+                : HouseholdResult.failure(CommandResult.unknownMember(key)));
+  }
+
+  @Override
+  public HouseholdResult transferOwnership(String requester, String newOwner) {
+    String key = ContractChecks.normalizeMemberName(newOwner);
+    return asMember(
+        requester,
+        members -> {
+          members.transferOwnership(key);
+          return list(household.members());
+        });
+  }
+
+  /** Runs one request through the protection proxy of the requesting member. */
+  private HouseholdResult asMember(
+      String requester, Function<HouseholdMembers, HouseholdResult> operation) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    try {
+      return operation.apply(new HouseholdProxy(household, name));
+    } catch (AccessDeniedException exception) {
+      return HouseholdResult.failure(CommandResult.accessDenied(name));
+    } catch (HouseholdRuleException exception) {
+      return HouseholdResult.failure(exception.result());
+    }
+  }
+
+  private static HouseholdResult list(Map<String, MemberRole> members) {
+    ArrayList<HouseholdMember> result = new ArrayList<>();
+    members.forEach((name, role) -> result.add(new HouseholdMember(name, role)));
+    return HouseholdResult.success(result);
   }
 
   private Command buildCommand(HomeCommand command) {
