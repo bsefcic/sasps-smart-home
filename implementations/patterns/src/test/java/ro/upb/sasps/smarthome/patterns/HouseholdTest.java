@@ -1,7 +1,6 @@
 package ro.upb.sasps.smarthome.patterns;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
@@ -11,45 +10,52 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 
-/** Read-only checks: no test changes the state of the application singleton. */
+/** Every test gets its own household; there is no state shared between homes. */
 class HouseholdTest {
-  private final Household household = Household.INSTANCE;
+  private final Household household = new Household();
 
   @Test
-  void alwaysReturnsTheSameInstance() {
-    assertSame(Household.INSTANCE, Household.valueOf("INSTANCE"));
-    assertEquals(1, Household.values().length);
+  void eachHouseholdIsASeparateDatabase() {
+    Household other = new Household();
+    other.add("radu", MemberRole.CHILD);
+
+    assertEquals(Optional.of(MemberRole.CHILD), other.roleOf("radu"));
+    assertEquals(Optional.empty(), household.roleOf("radu"));
   }
 
   @Test
   void startsWithThreeMembersInTheOrderTheyWereAdded() {
     assertEquals(
-        Map.of("ana", Role.OWNER, "mihai", Role.ADULT, "ioana", Role.CHILD), household.members());
+        Map.of("ana", MemberRole.OWNER, "mihai", MemberRole.ADULT, "ioana", MemberRole.CHILD),
+        household.members());
     assertEquals(List.of("ana", "mihai", "ioana"), List.copyOf(household.members().keySet()));
   }
 
   @Test
   void returnsTheRoleOfKnownMembersOnly() {
-    assertEquals(Optional.of(Role.OWNER), household.roleOf("ana"));
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("mihai"));
-    assertEquals(Optional.of(Role.CHILD), household.roleOf("ioana"));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf("ana"));
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("mihai"));
+    assertEquals(Optional.of(MemberRole.CHILD), household.roleOf("ioana"));
     assertEquals(Optional.empty(), household.roleOf("radu2"));
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"Ana", "ANA", "aNa"})
   void findsMembersRegardlessOfLetterCase(String name) {
-    assertEquals(Optional.of(Role.OWNER), household.roleOf(name));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf(name));
   }
 
   @Test
   void rejectsEveryChangeThatWouldLeaveAnythingOtherThanOneOwnerAndChangesNothing() {
-    Map<String, Role> before = household.members();
+    Map<String, MemberRole> before = household.members();
 
-    assertThrows(IllegalArgumentException.class, () -> household.add("radu", Role.OWNER));
-    assertThrows(IllegalArgumentException.class, () -> household.changeRole("mihai", Role.OWNER));
-    assertThrows(IllegalArgumentException.class, () -> household.changeRole("ana", Role.ADULT));
+    assertThrows(IllegalArgumentException.class, () -> household.add("radu", MemberRole.OWNER));
+    assertThrows(
+        IllegalArgumentException.class, () -> household.changeRole("mihai", MemberRole.OWNER));
+    assertThrows(
+        IllegalArgumentException.class, () -> household.changeRole("ana", MemberRole.ADULT));
     assertThrows(IllegalArgumentException.class, () -> household.remove("ana"));
     assertThrows(IllegalArgumentException.class, () -> household.transferOwnership("radu"));
 
@@ -59,7 +65,8 @@ class HouseholdTest {
   @Test
   void membersCannotBeModifiedThroughTheReturnedMap() {
     assertThrows(
-        UnsupportedOperationException.class, () -> household.members().put("radu", Role.OWNER));
+        UnsupportedOperationException.class,
+        () -> household.members().put("radu", MemberRole.OWNER));
   }
 
   @ParameterizedTest
@@ -70,8 +77,14 @@ class HouseholdTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"Radu", "ELENA", "ștefan", "andrei", "radu2"})
-  void acceptsAnyLetterFollowedByLettersOrDigits(String name) {
+  @ValueSource(strings = {"ștefan", "Δημήτρης", "Иван"})
+  void rejectsNamesThatAreNotAscii(String name) {
+    assertThrows(IllegalArgumentException.class, () -> household.roleOf(name));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Radu", "ELENA", "stefan", "andrei", "radu2"})
+  void acceptsAnAsciiLetterFollowedByLettersOrDigits(String name) {
     assertEquals(Optional.empty(), household.roleOf(name));
   }
 
