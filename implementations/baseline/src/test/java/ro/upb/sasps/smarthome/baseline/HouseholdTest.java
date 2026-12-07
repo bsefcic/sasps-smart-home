@@ -19,18 +19,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 
 /** Every test creates its own household, so tests can change it freely. */
 class HouseholdTest {
-  private static final Map<String, Role> INITIAL =
-      Map.of("ana", Role.OWNER, "mihai", Role.ADULT, "ioana", Role.CHILD);
+  private static final Map<String, MemberRole> INITIAL =
+      Map.of("ana", MemberRole.OWNER, "mihai", MemberRole.ADULT, "ioana", MemberRole.CHILD);
 
   @Test
   void startsWithThreeMembersInTheOrderTheyWereAdded() {
     Household household = new Household();
 
     assertEquals(
-        Map.of("ana", Role.OWNER, "mihai", Role.ADULT, "ioana", Role.CHILD),
+        Map.of("ana", MemberRole.OWNER, "mihai", MemberRole.ADULT, "ioana", MemberRole.CHILD),
         household.members("ana"));
     assertEquals(List.of("ana", "mihai", "ioana"), List.copyOf(household.members("ana").keySet()));
   }
@@ -44,20 +45,20 @@ class HouseholdTest {
 
     assertNotSame(first, second);
     assertEquals(Optional.empty(), first.roleOf("ana", "ioana"));
-    assertEquals(Optional.of(Role.CHILD), second.roleOf("ana", "ioana"));
+    assertEquals(Optional.of(MemberRole.CHILD), second.roleOf("ana", "ioana"));
   }
 
   @Test
   void addsChangesAndRemovesMembers() {
     Household household = new Household();
 
-    household.add("ana", "radu", Role.ADULT);
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("ana", "radu"));
+    household.add("ana", "radu", MemberRole.ADULT);
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("ana", "radu"));
     assertEquals(
         List.of("ana", "mihai", "ioana", "radu"), List.copyOf(household.members("ana").keySet()));
 
-    household.changeRole("ana", "radu", Role.CHILD);
-    assertEquals(Optional.of(Role.CHILD), household.roleOf("ana", "radu"));
+    household.changeRole("ana", "radu", MemberRole.CHILD);
+    assertEquals(Optional.of(MemberRole.CHILD), household.roleOf("ana", "radu"));
 
     assertTrue(household.remove("ana", "radu"));
     assertEquals(Optional.empty(), household.roleOf("ana", "radu"));
@@ -68,11 +69,11 @@ class HouseholdTest {
   void changingTheRoleKeepsThePositionAndReAddingMovesToTheEnd() {
     Household household = new Household();
 
-    household.changeRole("ana", "mihai", Role.CHILD);
+    household.changeRole("ana", "mihai", MemberRole.CHILD);
     assertEquals(List.of("ana", "mihai", "ioana"), List.copyOf(household.members("ana").keySet()));
 
     household.remove("ana", "mihai");
-    household.add("ana", "mihai", Role.ADULT);
+    household.add("ana", "mihai", MemberRole.ADULT);
     assertEquals(List.of("ana", "ioana", "mihai"), List.copyOf(household.members("ana").keySet()));
   }
 
@@ -80,9 +81,11 @@ class HouseholdTest {
   void nobodyElseCanBeAddedOrPromotedAsOwner() {
     Household household = new Household();
 
-    assertThrows(IllegalArgumentException.class, () -> household.add("ana", "radu", Role.OWNER));
     assertThrows(
-        IllegalArgumentException.class, () -> household.changeRole("ana", "mihai", Role.OWNER));
+        IllegalArgumentException.class, () -> household.add("ana", "radu", MemberRole.OWNER));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> household.changeRole("ana", "mihai", MemberRole.OWNER));
 
     assertEquals(INITIAL, household.members("ana"));
   }
@@ -94,7 +97,7 @@ class HouseholdTest {
 
     assertThrows(IllegalArgumentException.class, () -> household.remove("ana", owner));
     assertThrows(
-        IllegalArgumentException.class, () -> household.changeRole("ana", owner, Role.ADULT));
+        IllegalArgumentException.class, () -> household.changeRole("ana", owner, MemberRole.ADULT));
 
     assertEquals(INITIAL, household.members("ana"));
   }
@@ -106,7 +109,7 @@ class HouseholdTest {
     household.transferOwnership("ana", "Mihai");
 
     assertEquals(
-        Map.of("ana", Role.ADULT, "mihai", Role.OWNER, "ioana", Role.CHILD),
+        Map.of("ana", MemberRole.ADULT, "mihai", MemberRole.OWNER, "ioana", MemberRole.CHILD),
         household.members("ana"));
     assertThrows(IllegalArgumentException.class, () -> household.remove("mihai", "mihai"));
     assertTrue(household.remove("mihai", "ana"));
@@ -155,7 +158,7 @@ class HouseholdTest {
     runConcurrently(tasks);
 
     long owners =
-        household.members("ana").values().stream().filter(role -> role == Role.OWNER).count();
+        household.members("ana").values().stream().filter(role -> role == MemberRole.OWNER).count();
     assertEquals(1, owners);
   }
 
@@ -163,9 +166,9 @@ class HouseholdTest {
   void theOwnerCanAddChangeAndRemoveMembers() {
     Household household = new Household();
 
-    household.add("Ana", "radu", Role.ADULT);
-    household.changeRole("ANA", "radu", Role.CHILD);
-    assertEquals(Optional.of(Role.CHILD), household.roleOf("ana", "radu"));
+    household.add("Ana", "radu", MemberRole.ADULT);
+    household.changeRole("ANA", "radu", MemberRole.CHILD);
+    assertEquals(Optional.of(MemberRole.CHILD), household.roleOf("ana", "radu"));
     assertTrue(household.remove("ana", "radu"));
   }
 
@@ -174,9 +177,11 @@ class HouseholdTest {
   void aMemberWhoIsNotTheOwnerCannotChangeTheListAndNothingChanges(String requester) {
     Household household = new Household();
 
-    assertThrows(AccessDeniedException.class, () -> household.add(requester, "radu", Role.ADULT));
     assertThrows(
-        AccessDeniedException.class, () -> household.changeRole(requester, "ioana", Role.ADULT));
+        AccessDeniedException.class, () -> household.add(requester, "radu", MemberRole.ADULT));
+    assertThrows(
+        AccessDeniedException.class,
+        () -> household.changeRole(requester, "ioana", MemberRole.ADULT));
     assertThrows(AccessDeniedException.class, () -> household.remove(requester, "ioana"));
     assertThrows(
         AccessDeniedException.class, () -> household.transferOwnership(requester, requester));
@@ -190,7 +195,7 @@ class HouseholdTest {
     Household household = new Household();
 
     assertEquals(INITIAL, household.members(requester));
-    assertEquals(Optional.of(Role.OWNER), household.roleOf(requester, "ana"));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf(requester, "ana"));
   }
 
   @Test
@@ -199,7 +204,8 @@ class HouseholdTest {
 
     assertThrows(AccessDeniedException.class, () -> household.members("radu"));
     assertThrows(AccessDeniedException.class, () -> household.roleOf("radu", "ana"));
-    assertThrows(AccessDeniedException.class, () -> household.add("radu", "radu", Role.ADULT));
+    assertThrows(
+        AccessDeniedException.class, () -> household.add("radu", "radu", MemberRole.ADULT));
 
     assertEquals(INITIAL, household.members("ana"));
   }
@@ -210,9 +216,9 @@ class HouseholdTest {
 
     household.transferOwnership("ana", "mihai");
 
-    assertThrows(AccessDeniedException.class, () -> household.add("ana", "radu", Role.ADULT));
-    household.add("mihai", "radu", Role.ADULT);
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("mihai", "radu"));
+    assertThrows(AccessDeniedException.class, () -> household.add("ana", "radu", MemberRole.ADULT));
+    household.add("mihai", "radu", MemberRole.ADULT);
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("mihai", "radu"));
   }
 
   @Test
@@ -229,16 +235,17 @@ class HouseholdTest {
   void namesAreCaseInsensitive(String name) {
     Household household = new Household();
 
-    assertEquals(Optional.of(Role.OWNER), household.roleOf("ana", name));
-    assertThrows(IllegalArgumentException.class, () -> household.add("ana", name, Role.CHILD));
-    assertEquals(Optional.of(Role.OWNER), household.roleOf("ana", "ana"));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf("ana", name));
+    assertThrows(
+        IllegalArgumentException.class, () -> household.add("ana", name, MemberRole.CHILD));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf("ana", "ana"));
   }
 
   @Test
   void storesNamesInLowercase() {
     Household household = new Household();
 
-    household.add("ana", "Radu", Role.ADULT);
+    household.add("ana", "Radu", MemberRole.ADULT);
 
     assertTrue(household.members("ana").containsKey("radu"));
     assertFalse(household.members("ana").containsKey("Radu"));
@@ -249,7 +256,8 @@ class HouseholdTest {
     Household household = new Household();
 
     assertThrows(
-        IllegalArgumentException.class, () -> household.changeRole("ana", "radu", Role.ADULT));
+        IllegalArgumentException.class,
+        () -> household.changeRole("ana", "radu", MemberRole.ADULT));
 
     assertEquals(Optional.empty(), household.roleOf("ana", "radu"));
   }
@@ -260,29 +268,42 @@ class HouseholdTest {
   void rejectsInvalidNamesWithoutChangingTheMembers(String name) {
     Household household = new Household();
 
-    assertThrows(IllegalArgumentException.class, () -> household.add("ana", name, Role.ADULT));
+    assertThrows(
+        IllegalArgumentException.class, () -> household.add("ana", name, MemberRole.ADULT));
 
     assertEquals(3, household.members("ana").size());
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"Radu", "ELENA", "ștefan", "Ăndrei", "radu2", "Δημήτρης", "Иван"})
-  void acceptsAnyLetterFollowedByLettersOrDigits(String name) {
+  @ValueSource(strings = {"ștefan", "Ăndrei", "Δημήτρης", "Иван", "radu٣"})
+  void rejectsNamesThatAreNotAscii(String name) {
     Household household = new Household();
 
-    household.add("ana", name, Role.ADULT);
+    assertThrows(
+        IllegalArgumentException.class, () -> household.add("ana", name, MemberRole.ADULT));
 
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("ana", name));
+    assertEquals(3, household.members("ana").size());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Radu", "ELENA", "stefan", "Andrei", "radu2"})
+  void acceptsAnAsciiLetterFollowedByLettersOrDigits(String name) {
+    Household household = new Household();
+
+    household.add("ana", name, MemberRole.ADULT);
+
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("ana", name));
   }
 
   @Test
   void acceptsNamesUpTo64CharactersAndRejectsLongerOnes() {
     Household household = new Household();
 
-    household.add("ana", "a".repeat(64), Role.ADULT);
+    household.add("ana", "a".repeat(64), MemberRole.ADULT);
 
     assertThrows(
-        IllegalArgumentException.class, () -> household.add("ana", "a".repeat(65), Role.ADULT));
+        IllegalArgumentException.class,
+        () -> household.add("ana", "a".repeat(65), MemberRole.ADULT));
   }
 
   @Test
@@ -291,17 +312,17 @@ class HouseholdTest {
 
     assertThrows(NullPointerException.class, () -> household.add("ana", "radu", null));
     assertThrows(NullPointerException.class, () -> household.changeRole("ana", "ana", null));
-    assertEquals(Optional.of(Role.OWNER), household.roleOf("ana", "ana"));
+    assertEquals(Optional.of(MemberRole.OWNER), household.roleOf("ana", "ana"));
   }
 
   @Test
   void membersIsAReadOnlySnapshot() {
     Household household = new Household();
-    Map<String, Role> snapshot = household.members("ana");
+    Map<String, MemberRole> snapshot = household.members("ana");
 
-    household.add("ana", "radu", Role.ADULT);
+    household.add("ana", "radu", MemberRole.ADULT);
 
-    assertThrows(UnsupportedOperationException.class, () -> snapshot.put("x", Role.OWNER));
+    assertThrows(UnsupportedOperationException.class, () -> snapshot.put("x", MemberRole.OWNER));
     assertFalse(snapshot.containsKey("radu"));
   }
 
@@ -316,7 +337,7 @@ class HouseholdTest {
       tasks.add(
           () -> {
             for (int i = 0; i < perThread; i++) {
-              household.add("ana", "member" + thread + "x" + i, Role.ADULT);
+              household.add("ana", "member" + thread + "x" + i, MemberRole.ADULT);
             }
             return null;
           });
@@ -335,7 +356,7 @@ class HouseholdTest {
       tasks.add(
           () -> {
             try {
-              household.add("ana", "radu", Role.ADULT);
+              household.add("ana", "radu", MemberRole.ADULT);
               return true;
             } catch (IllegalArgumentException duplicate) {
               return false;
@@ -346,7 +367,7 @@ class HouseholdTest {
     long successes = runConcurrently(tasks).stream().filter(Boolean::booleanValue).count();
 
     assertEquals(1, successes);
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("ana", "radu"));
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("ana", "radu"));
   }
 
   private static <T> List<T> runConcurrently(List<Callable<T>> tasks) throws Exception {

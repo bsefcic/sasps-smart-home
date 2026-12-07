@@ -66,6 +66,8 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/commands -Conte
 
 **S2-05 implementat:** în ambele variante, o citire de 16°C setează termostatul din living la 22°C în Confort și la 18°C în Eco. Modul selectat se păstrează până la următoarea selecție sau până la restart. Vezi [contractul S2](docs/contracts-sprint-2.md#automatizarea-temperaturii) și [exemplele REST](docs/http/smart-home-sprint-2.http).
 
+**S2-10 implementat:** membrii casei se gestionează prin `/api/v1/household`, în ambele engines. Membrul care face cererea se trimite în header-ul `X-Member`; orice membru citește lista, iar doar proprietarul o modifică și transferă rolul `owner`. Fiecare casă are propriii membri, fără Singleton. Vezi [contractul S2](docs/contracts-sprint-2.md#membrii-casei).
+
 React nu este implementat și nu este necesar pentru S1. Îl putem conecta ulterior la API; origin-urile implicite permise sunt http://localhost:5173 și http://localhost:3000. Nu sunt necesare hardware, baze de date, Docker sau chei API.
 
 ## Module

@@ -8,13 +8,16 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 import ro.upb.sasps.smarthome.contracts.ContractChecks;
 import ro.upb.sasps.smarthome.contracts.ErrorCode;
 import ro.upb.sasps.smarthome.contracts.HomeCommand;
+import ro.upb.sasps.smarthome.contracts.HouseholdMember;
 import ro.upb.sasps.smarthome.contracts.InvalidSceneEntry;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 import ro.upb.sasps.smarthome.contracts.NestedSceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneEntry;
 import ro.upb.sasps.smarthome.contracts.SceneReference;
@@ -205,6 +208,50 @@ public final class RequestMapper {
     } catch (ApiException exception) {
       return new InvalidSceneEntry(exception.code(), exception.getMessage());
     }
+  }
+
+  public String requester(String header) {
+    if (header == null) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, "The X-Member header is required");
+    }
+    return memberName(header);
+  }
+
+  public String memberName(String name) {
+    try {
+      return ContractChecks.normalizeMemberName(name);
+    } catch (IllegalArgumentException exception) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, exception.getMessage());
+    }
+  }
+
+  public HouseholdMember newMember(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("name", "role"));
+    return new HouseholdMember(memberName(text(node, "name")), role(node));
+  }
+
+  public HouseholdMember roleChange(String name, JsonNode node) {
+    String member = memberName(name);
+    requireObject(node);
+    exactFields(node, Set.of("role"));
+    return new HouseholdMember(member, role(node));
+  }
+
+  public String newOwner(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("name"));
+    return memberName(text(node, "name"));
+  }
+
+  private static MemberRole role(JsonNode node) {
+    String role = text(node, "role");
+    for (MemberRole value : MemberRole.values()) {
+      if (value.name().toLowerCase(Locale.ROOT).equals(role)) {
+        return value;
+      }
+    }
+    throw new ApiException(ErrorCode.INVALID_REQUEST, "role must be owner, adult or child");
   }
 
   private static void requireObject(JsonNode node) {

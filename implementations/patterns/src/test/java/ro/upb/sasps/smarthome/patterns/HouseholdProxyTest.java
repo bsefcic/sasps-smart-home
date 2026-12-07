@@ -9,10 +9,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 
 class HouseholdProxyTest {
-  private static final Map<String, Role> INITIAL =
-      Map.of("ana", Role.OWNER, "mihai", Role.ADULT, "ioana", Role.CHILD);
+  private static final Map<String, MemberRole> INITIAL =
+      Map.of("ana", MemberRole.OWNER, "mihai", MemberRole.ADULT, "ioana", MemberRole.CHILD);
 
   private final FakeHouseholdMembers household = new FakeHouseholdMembers(INITIAL);
 
@@ -20,11 +21,11 @@ class HouseholdProxyTest {
   void anOwnerCanAddChangeAndRemoveMembers() {
     HouseholdMembers ana = new HouseholdProxy(household, "ana");
 
-    ana.add("radu", Role.ADULT);
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("radu"));
+    ana.add("radu", MemberRole.ADULT);
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("radu"));
 
-    ana.changeRole("radu", Role.CHILD);
-    assertEquals(Optional.of(Role.CHILD), household.roleOf("radu"));
+    ana.changeRole("radu", MemberRole.CHILD);
+    assertEquals(Optional.of(MemberRole.CHILD), household.roleOf("radu"));
 
     assertTrue(ana.remove("radu"));
     assertEquals(Optional.empty(), household.roleOf("radu"));
@@ -35,8 +36,8 @@ class HouseholdProxyTest {
   void aMemberWhoIsNotAnOwnerCannotChangeTheListAndNothingChanges(String requester) {
     HouseholdMembers member = new HouseholdProxy(household, requester);
 
-    assertThrows(AccessDeniedException.class, () -> member.add("radu", Role.ADULT));
-    assertThrows(AccessDeniedException.class, () -> member.changeRole("ioana", Role.OWNER));
+    assertThrows(AccessDeniedException.class, () -> member.add("radu", MemberRole.ADULT));
+    assertThrows(AccessDeniedException.class, () -> member.changeRole("ioana", MemberRole.OWNER));
     assertThrows(AccessDeniedException.class, () -> member.remove("ana"));
     assertThrows(AccessDeniedException.class, () -> member.transferOwnership(requester));
 
@@ -49,7 +50,7 @@ class HouseholdProxyTest {
     HouseholdMembers member = new HouseholdProxy(household, requester);
 
     assertEquals(INITIAL, member.members());
-    assertEquals(Optional.of(Role.OWNER), member.roleOf("ana"));
+    assertEquals(Optional.of(MemberRole.OWNER), member.roleOf("ana"));
   }
 
   @Test
@@ -58,7 +59,7 @@ class HouseholdProxyTest {
 
     assertThrows(AccessDeniedException.class, stranger::members);
     assertThrows(AccessDeniedException.class, () -> stranger.roleOf("ana"));
-    assertThrows(AccessDeniedException.class, () -> stranger.add("radu", Role.OWNER));
+    assertThrows(AccessDeniedException.class, () -> stranger.add("radu", MemberRole.OWNER));
 
     assertEquals(INITIAL, household.members());
   }
@@ -70,10 +71,10 @@ class HouseholdProxyTest {
 
     ana.transferOwnership("mihai");
 
-    assertThrows(AccessDeniedException.class, () -> ana.add("radu", Role.ADULT));
+    assertThrows(AccessDeniedException.class, () -> ana.add("radu", MemberRole.ADULT));
     assertThrows(AccessDeniedException.class, () -> ana.transferOwnership("ana"));
-    mihai.add("radu", Role.ADULT);
-    assertEquals(Optional.of(Role.ADULT), household.roleOf("radu"));
+    mihai.add("radu", MemberRole.ADULT);
+    assertEquals(Optional.of(MemberRole.ADULT), household.roleOf("radu"));
   }
 
   @Test
@@ -86,19 +87,20 @@ class HouseholdProxyTest {
   }
 
   @Test
-  void deniedCallsOnTheApplicationHouseholdLeaveItUnchanged() {
-    Map<String, Role> before = HouseholdProxy.forMember("ana").members();
+  void deniedCallsOnARealHouseholdLeaveItUnchanged() {
+    Household real = new Household();
+    Map<String, MemberRole> before = real.members();
 
     assertThrows(
-        AccessDeniedException.class, () -> HouseholdProxy.forMember("ioana").remove("ana"));
+        AccessDeniedException.class, () -> new HouseholdProxy(real, "ioana").remove("ana"));
     assertThrows(
         AccessDeniedException.class,
-        () -> HouseholdProxy.forMember("mihai").add("radu", Role.OWNER));
+        () -> new HouseholdProxy(real, "mihai").add("radu", MemberRole.OWNER));
     assertThrows(
         AccessDeniedException.class,
-        () -> HouseholdProxy.forMember("ioana").transferOwnership("ioana"));
+        () -> new HouseholdProxy(real, "ioana").transferOwnership("ioana"));
 
-    assertEquals(before, HouseholdProxy.forMember("ana").members());
+    assertEquals(before, real.members());
   }
 
   @Test

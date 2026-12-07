@@ -25,7 +25,9 @@ public final class ApiErrorHandler {
   public ResponseEntity<ErrorResponse> api(ApiException exception) {
     int status =
         switch (exception.code()) {
-          case UNKNOWN_DEVICE, NOT_FOUND -> 404;
+          case UNKNOWN_DEVICE, UNKNOWN_MEMBER, NOT_FOUND -> 404;
+          case ACCESS_DENIED -> 403;
+          case MEMBER_EXISTS, OWNER_CONSTRAINT -> 409;
           case INVALID_TEMPERATURE, INCOMPATIBLE_DEVICE -> 422;
           case NOT_IMPLEMENTED -> 501;
           case INTERNAL_ERROR -> 500;

@@ -51,6 +51,29 @@ public record CommandResult(
     return failure(ErrorCode.INVALID_SCENE, "Scene definition is not reachable: " + id);
   }
 
+  public static CommandResult accessDenied(String requester) {
+    return failure(ErrorCode.ACCESS_DENIED, "Access denied for " + requester);
+  }
+
+  public static CommandResult unknownMember(String name) {
+    return failure(ErrorCode.UNKNOWN_MEMBER, "Unknown member: " + name);
+  }
+
+  public static CommandResult memberExists(String name) {
+    return failure(ErrorCode.MEMBER_EXISTS, "Member already exists: " + name);
+  }
+
+  public static CommandResult ownerRoleNotAssignable() {
+    return failure(
+        ErrorCode.OWNER_CONSTRAINT, "The owner role is given only by transferring ownership.");
+  }
+
+  public static CommandResult ownerIsFixed() {
+    return failure(
+        ErrorCode.OWNER_CONSTRAINT,
+        "The owner cannot be removed or change role before transferring ownership.");
+  }
+
   public CommandResult atCommand(int index) {
     if (ok || index < 0) {
       throw new IllegalArgumentException("Only an error can have a nonnegative commandIndex");

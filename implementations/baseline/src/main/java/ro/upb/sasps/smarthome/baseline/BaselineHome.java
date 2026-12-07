@@ -7,14 +7,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import ro.upb.sasps.smarthome.contracts.CommandResult;
 import ro.upb.sasps.smarthome.contracts.ContractChecks;
 import ro.upb.sasps.smarthome.contracts.DeviceSnapshot;
 import ro.upb.sasps.smarthome.contracts.HomeCommand;
 import ro.upb.sasps.smarthome.contracts.HomeSnapshot;
+import ro.upb.sasps.smarthome.contracts.HouseholdMember;
+import ro.upb.sasps.smarthome.contracts.HouseholdResult;
 import ro.upb.sasps.smarthome.contracts.InvalidSceneEntry;
 import ro.upb.sasps.smarthome.contracts.LightSnapshot;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 import ro.upb.sasps.smarthome.contracts.NestedSceneRequest;
 import ro.upb.sasps.smarthome.contracts.SceneEntry;
 import ro.upb.sasps.smarthome.contracts.SceneReference;
@@ -44,6 +49,8 @@ public final class BaselineHome implements SmartHome {
   private final Map<String, String> motionSensorLights = new LinkedHashMap<>();
 
   private final Map<String, Boolean> motionReadings = new LinkedHashMap<>();
+
+  private final Household household = new Household();
 
   private TemperatureMode temperatureMode = TemperatureMode.COMFORT;
 
@@ -187,6 +194,93 @@ public final class BaselineHome implements SmartHome {
       }
     }
     return CommandResult.success();
+  }
+
+  @Override
+  public HouseholdResult members(String requester) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    return household(name, () -> list(household.members(name)));
+  }
+
+  @Override
+  public HouseholdResult member(String requester, String name) {
+    String requesterName = ContractChecks.normalizeMemberName(requester);
+    String key = ContractChecks.normalizeMemberName(name);
+    return household(
+        requesterName,
+        () -> {
+          Optional<MemberRole> role = household.roleOf(requesterName, key);
+          if (role.isEmpty()) {
+            return HouseholdResult.failure(CommandResult.unknownMember(key));
+          }
+          return HouseholdResult.success(List.of(new HouseholdMember(key, role.get())));
+        });
+  }
+
+  @Override
+  public HouseholdResult addMember(String requester, HouseholdMember member) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    Objects.requireNonNull(member, "member");
+    return household(
+        name,
+        () -> {
+          household.add(name, member.name(), member.role());
+          return list(household.members(name));
+        });
+  }
+
+  @Override
+  public HouseholdResult changeMemberRole(String requester, HouseholdMember member) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    Objects.requireNonNull(member, "member");
+    return household(
+        name,
+        () -> {
+          household.changeRole(name, member.name(), member.role());
+          return list(household.members(name));
+        });
+  }
+
+  @Override
+  public HouseholdResult removeMember(String requester, String target) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    String key = ContractChecks.normalizeMemberName(target);
+    return household(
+        name,
+        () -> {
+          if (!household.remove(name, key)) {
+            return HouseholdResult.failure(CommandResult.unknownMember(key));
+          }
+          return list(household.members(name));
+        });
+  }
+
+  @Override
+  public HouseholdResult transferOwnership(String requester, String newOwner) {
+    String name = ContractChecks.normalizeMemberName(requester);
+    String key = ContractChecks.normalizeMemberName(newOwner);
+    return household(
+        name,
+        () -> {
+          household.transferOwnership(name, key);
+          return list(household.members(name));
+        });
+  }
+
+  private static HouseholdResult household(String requester, Supplier<HouseholdResult> operation) {
+    try {
+      return operation.get();
+    } catch (AccessDeniedException exception) {
+      return HouseholdResult.failure(CommandResult.accessDenied(requester));
+    } catch (HouseholdRuleException exception) {
+      return HouseholdResult.failure(exception.result());
+    }
+  }
+
+  private static HouseholdResult list(Map<String, MemberRole> members) {
+    List<HouseholdMember> result = new ArrayList<>();
+    members.forEach((name, role) -> result.add(new HouseholdMember(name, role)));
+    return HouseholdResult.success(result);
   }
 
   private void apply(HomeCommand command) {

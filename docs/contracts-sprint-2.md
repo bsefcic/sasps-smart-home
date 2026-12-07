@@ -8,8 +8,9 @@ Baseline și Patterns acceptă aceleași cereri și întorc aceleași răspunsur
 | Citiri de mișcare | Implementat în PR #25 | [Contract v1](contracts-v1.md#citire-de-mișcare) |
 | Scene imbricate | Implementat în S2-03 | [Scene imbricate](#scene-imbricate) |
 | Citiri de temperatură și moduri Confort/Eco | Implementat în S2-05 | [Automatizarea temperaturii](#automatizarea-temperaturii) |
+| Membrii casei și permisiuni pe roluri | Implementat în S2-10 | [Membrii casei](#membrii-casei) |
 
-[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate și automatizarea temperaturii. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) referențiază aceleași operații. [Cererile REST de bază](http/smart-home.http) și [cererile pentru S2-03 și S2-05](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
+[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) referențiază aceleași operații. [Cererile REST de bază](http/smart-home.http) și [cererile pentru S2-03, S2-05 și S2-10](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
 
 ## Vendor B
 
@@ -117,3 +118,54 @@ Aceeași citire în `comfort` întoarce 200 și ținta de 22,0°C. O citire de 1
 | 422 | `INVALID_TEMPERATURE` | Număr în afara intervalului, nefinit după conversie sau cu precizie mai mare de o zecimală |
 
 Se validează JSON-ul, câmpurile și tipurile, apoi valoarea temperaturii și existența senzorului. De exemplu, `{"sensorId":"living-temperature","temperature":"16.0"}` întoarce 400 `INVALID_REQUEST`. O cerere respinsă păstrează modul și starea casei. Toate cererile POST folosesc `Content-Type: application/json`, conform contractului v1.
+
+## Membrii casei
+
+Fiecare casă are propria listă de membri, ca și dispozitivele. Nu există stare globală: două case sau două procese nu își împart membrii, iar un restart revine la lista inițială. Lista inițială, în ordinea adăugării, este `ana` (`owner`), `mihai` (`adult`) și `ioana` (`child`).
+
+| Metodă și cale | Cerere | Răspuns 200 | Permis pentru |
+| --- | --- | --- | --- |
+| `GET /api/v1/household/members` | — | `{ok, members}` | orice membru |
+| `GET /api/v1/household/members/{name}` | — | `{ok, member}` | orice membru |
+| `POST /api/v1/household/members` | `{"name":"radu","role":"child"}` | `{ok, members}` | proprietar |
+| `PUT /api/v1/household/members/{name}` | `{"role":"adult"}` | `{ok, members}` | proprietar |
+| `DELETE /api/v1/household/members/{name}` | — | `{ok, members}` | proprietar |
+| `POST /api/v1/household/owner` | `{"name":"mihai"}` | `{ok, members}` | proprietar |
+
+`members` este lista completă după operație, în ordinea adăugării. Schimbarea rolului păstrează poziția, iar un membru șters și adăugat din nou ajunge la final. Un membru are forma `{"name":"ana","role":"owner"}`. Rolurile sunt exact `owner`, `adult` și `child`.
+
+```json
+{"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"}]}
+```
+
+### Identificarea membrului
+
+Membrul care face cererea se transmite în header-ul `X-Member`, obligatoriu pe endpointurile de membri și ignorat pe celelalte. Header-ul identifică membrul în simulare și nu reprezintă autentificare.
+
+Numele membrilor, din header, din cale sau din body, respectă sintaxa `[A-Za-z][A-Za-z0-9]{0,63}`. Comparația nu ține cont de litere mari și mici, iar numele se păstrează și se întorc cu litere mici: `Radu2` devine `radu2`.
+
+### Reguli și validare
+
+- Casa are mereu exact un proprietar. Rolul `owner` nu se poate da prin adăugare sau prin schimbarea rolului, ci numai prin transfer. Proprietarul nu poate fi șters și nu își poate schimba rolul.
+- Transferul face din membrul ales proprietar, iar fostul proprietar devine `adult`. Transferul către proprietarul curent nu schimbă nimic și întoarce 200.
+- Se validează mai întâi header-ul, numele din cale, JSON-ul, câmpurile, tipurile și rolurile. Apoi se verifică permisiunea membrului din header. La final se aplică regulile listei, în ordinea din tabelul de mai jos pentru fiecare operație.
+- Un nume care nu este membru și un membru fără rolul necesar primesc același răspuns 403, ca să nu se afle cine face parte din casă.
+- O cerere respinsă nu schimbă lista.
+
+| HTTP | Cod | Condiție |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | `X-Member` lipsă, nume cu sintaxă invalidă, JSON invalid, câmp lipsă, nul sau suplimentar, tip greșit, rol necunoscut |
+| 403 | `ACCESS_DENIED` | Membrul din header nu face parte din casă sau nu are rolul necesar |
+| 409 | `OWNER_CONSTRAINT` | Adăugare sau schimbare cu rolul `owner`; schimbarea rolului sau ștergerea proprietarului |
+| 409 | `MEMBER_EXISTS` | Adăugarea unui nume deja existent |
+| 404 | `UNKNOWN_MEMBER` | Citirea, schimbarea, ștergerea sau transferul către un nume care nu este membru |
+
+Regulile listei se verifică în această ordine: la adăugare, `OWNER_CONSTRAINT`, apoi `MEMBER_EXISTS`; la schimbarea rolului, rolul `owner` cerut, apoi ținta care este proprietar, apoi `UNKNOWN_MEMBER`; la ștergere, ținta care este proprietar, apoi `UNKNOWN_MEMBER`.
+
+De exemplu, `PUT /api/v1/household/members/ioana` cu `X-Member: mihai` și `{"role":"adult"}` întoarce 403, iar aceeași cerere cu `X-Member: ana` întoarce 200 cu `ioana` ca `adult`, pe aceeași poziție.
+
+```json
+{"ok":false,"error":{"code":"ACCESS_DENIED","message":"Access denied for mihai"}}
+```
+
+Codul și statusul sunt contractuale. Mesajele sunt informative.

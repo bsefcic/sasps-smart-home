@@ -20,4 +20,16 @@ public interface SmartHome {
   }
 
   SceneResult executeNestedScene(NestedSceneRequest scene);
+
+  HouseholdResult members(String requester);
+
+  HouseholdResult member(String requester, String name);
+
+  HouseholdResult addMember(String requester, HouseholdMember member);
+
+  HouseholdResult changeMemberRole(String requester, HouseholdMember member);
+
+  HouseholdResult removeMember(String requester, String name);
+
+  HouseholdResult transferOwnership(String requester, String newOwner);
 }

@@ -4,7 +4,8 @@ info:
   version: 1.2.0
   description: >-
     Contract for both variants. The packaged /openapi.yaml describes the
-    implemented API, including nested scenes and Comfort/Eco temperature automation.
+    implemented API, including nested scenes, Comfort/Eco temperature automation,
+    and household members.
 servers:
   - url: http://127.0.0.1:8080
     description: patterns
@@ -25,3 +26,9 @@ paths:
     $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1automation~1temperature-mode'
   /api/v1/sensors/temperature:
     $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1sensors~1temperature'
+  /api/v1/household/members:
+    $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1household~1members'
+  /api/v1/household/members/{name}:
+    $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1household~1members~1{name}'
+  /api/v1/household/owner:
+    $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1household~1owner'

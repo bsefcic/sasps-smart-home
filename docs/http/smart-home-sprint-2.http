@@ -1,6 +1,6 @@
-# Cazuri de acceptare pentru S2-03 și S2-05.
+# Cazuri de acceptare pentru S2-03, S2-05 și S2-10.
 # Folosește aceleași date în ambele variante.
-# Pornește cu sesiuni curate pentru secvența Confort/Eco.
+# Pornește cu sesiuni curate pentru secvențele Confort/Eco și de gestionare a membrilor.
 # Schimbă baseUrl la http://127.0.0.1:8081 pentru baseline.
 @baseUrl = http://127.0.0.1:8080
 
@@ -174,3 +174,57 @@ POST {{baseUrl}}/api/v1/automation/temperature-mode
 Content-Type: application/json
 
 {"mode":"invalid"}
+
+### Membrii casei, citiți de un membru — 200, ana owner, mihai adult, ioana child
+GET {{baseUrl}}/api/v1/household/members
+X-Member: ioana
+
+### Fără X-Member — 400 INVALID_REQUEST
+GET {{baseUrl}}/api/v1/household/members
+
+### Persoană care nu este membru — 403 ACCESS_DENIED
+GET {{baseUrl}}/api/v1/household/members
+X-Member: radu
+
+### Un membru care nu este proprietar nu poate adăuga — 403 ACCESS_DENIED, lista neschimbată
+POST {{baseUrl}}/api/v1/household/members
+Content-Type: application/json
+X-Member: mihai
+
+{"name":"radu","role":"child"}
+
+### Proprietarul adaugă un membru — 200, radu2 la final, cu litere mici
+POST {{baseUrl}}/api/v1/household/members
+Content-Type: application/json
+X-Member: ana
+
+{"name":"Radu2","role":"child"}
+
+### Proprietarul schimbă un rol — 200, ioana adult, pe aceeași poziție
+PUT {{baseUrl}}/api/v1/household/members/ioana
+Content-Type: application/json
+X-Member: ana
+
+{"role":"adult"}
+
+### Rolul owner nu se dă prin adăugare — 409 OWNER_CONSTRAINT
+POST {{baseUrl}}/api/v1/household/members
+Content-Type: application/json
+X-Member: ana
+
+{"name":"elena","role":"owner"}
+
+### Proprietarul nu poate fi șters — 409 OWNER_CONSTRAINT
+DELETE {{baseUrl}}/api/v1/household/members/ana
+X-Member: ana
+
+### Ștergerea unui membru — 200, fără radu2
+DELETE {{baseUrl}}/api/v1/household/members/radu2
+X-Member: ana
+
+### Transfer de proprietate — 200, mihai owner, ana adult
+POST {{baseUrl}}/api/v1/household/owner
+Content-Type: application/json
+X-Member: ana
+
+{"name":"mihai"}
