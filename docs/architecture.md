@@ -169,8 +169,8 @@ Diagrama omite intenționat executeScene și snapshots pentru a arăta doar rela
 | Command | SetLightPowerCommand există; SetTargetTemperatureCommand în #5 | O acțiune devine obiect executabil, utilizabil și de scenarii | Ramificație pe tipul cererii și apel direct |
 | Adapter | VendorALightAdapter și VendorAThermostatAdapter există; termostatul se conectează la engine în #5 | Ascunde enum-ul pentru bec și unitățile de temperatură ale producătorului | Conversii și apeluri vendor în controlul direct |
 | Composite | SceneCommand cu o listă de Command: frunze sau alte SceneCommand (S2-03) | Execută o scenă și subscenele ei prin aceeași operație execute | Expandare recursivă într-o listă plată, apoi buclă după prevalidare |
-| Observer | Evenimente de senzori și consumatori, plan S2 | Senzorul poate notifica automatizări fără să le cunoască pe fiecare | Actualizare și invocare centralizată |
-| Strategy | Două politici de temperatură, plan S2 | Alegerea algoritmului fără a rescrie executorul de automatizări | Alegerea politicii prin ramificații |
+| Observer | Senzorii de mișcare (S2-04) și temperatură (S2-05) folosesc același mecanism de abonare | Senzorul notifică automatizarea la o citire relevantă | Actualizare și invocare centralizată |
+| Strategy | `TemperatureAutomation` apelează politica Confort sau Eco selectată (S2-05) | Politica decide ținta, iar automatizarea execută comanda existentă | Alegerea politicii prin ramificare și aplicarea prin logica de control direct |
 
 În S1, SceneCommand avea numai comenzi-frunză. În S2-03, `SceneCompiler` rezolvă referințele locale în ordinea de execuție, verifică ciclurile pe traseul activ, adâncimea și numărul de comenzi expandate, apoi accesibilitatea definițiilor și inventarul. O subscenă refolosită se compilează din nou la fiecare referință, pentru că adâncimea și calea erorii depind de poziție. Serverul validează doar forma JSON; un element invalid ajunge în engine ca `InvalidSceneEntry`, ca eroarea lui să fie raportată în ordinea de execuție, cu `commandPath`.
 

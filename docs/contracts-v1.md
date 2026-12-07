@@ -1,6 +1,6 @@
 # Contract REST v1 — funcționalități disponibile
 
-Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile disponibile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) precizează și comportamentul care va fi implementat în S2-03 și S2-05.
+Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate și automatizarea temperaturii.
 
 ## Cum pornim serverele
 
@@ -22,6 +22,8 @@ Primul server folosește patterns pe 127.0.0.1:8080; al doilea baseline pe 127.0
 | POST /api/v1/commands | Command | 200, ExecutionResponse |
 | POST /api/v1/scenes/execute | SceneRequest | 200, ExecutionResponse |
 | POST /api/v1/sensors/motion | MotionReading | 200, ExecutionResponse |
+| POST /api/v1/automation/temperature-mode | [Selecție Confort/Eco](contracts-sprint-2.md#automatizarea-temperaturii) | 200, TemperatureModeResponse |
+| POST /api/v1/sensors/temperature | [Citire de temperatură](contracts-sprint-2.md#automatizarea-temperaturii) | 200, ExecutionResponse cu 0 sau 1 comenzi executate |
 
 POST folosește Content-Type: application/json. OpenAPI este versionat în `server/src/main/resources/static/openapi.yaml` și servit la `/openapi.yaml`.
 

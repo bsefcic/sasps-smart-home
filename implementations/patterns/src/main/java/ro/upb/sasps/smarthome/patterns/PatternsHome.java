@@ -16,6 +16,9 @@ import ro.upb.sasps.smarthome.contracts.SceneResult;
 import ro.upb.sasps.smarthome.contracts.SetLightPower;
 import ro.upb.sasps.smarthome.contracts.SetTargetTemperature;
 import ro.upb.sasps.smarthome.contracts.SmartHome;
+import ro.upb.sasps.smarthome.contracts.TemperatureMode;
+import ro.upb.sasps.smarthome.contracts.TemperatureReading;
+import ro.upb.sasps.smarthome.contracts.TemperatureResult;
 import ro.upb.sasps.smarthome.contracts.ThermostatSnapshot;
 import ro.upb.sasps.smarthome.simulators.VendorALight;
 import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
@@ -28,18 +31,23 @@ public final class PatternsHome implements SmartHome {
 
   private final Map<String, MotionSensor> motionSensors = new LinkedHashMap<>();
 
+  private final TemperatureSensor temperatureSensor = new TemperatureSensor("living-temperature");
+  private final TemperatureAutomation temperatureAutomation;
+
   public PatternsHome() {
     Light light = new VendorALightAdapter(new VendorALight("living-light"));
     lights.put(light.id(), light);
-    thermostats.put(
-        "living-thermostat",
-        new VendorAThermostatAdapter(new VendorAThermostat("living-thermostat")));
+    Thermostat livingThermostat =
+        new VendorAThermostatAdapter(new VendorAThermostat("living-thermostat"));
+    thermostats.put(livingThermostat.id(), livingThermostat);
     thermostats.put(
         "bedroom-thermostat",
         new VendorBThermostatAdapter(new VendorBThermostat("bedroom-thermostat")));
     MotionSensor sensor = new MotionSensor("living-motion");
     sensor.subscribe(new MotionLightAutomation(light));
     motionSensors.put(sensor.id(), sensor);
+    temperatureAutomation = new TemperatureAutomation(livingThermostat);
+    temperatureSensor.subscribe(temperatureAutomation::onReading);
   }
 
   @Override
@@ -50,6 +58,19 @@ public final class PatternsHome implements SmartHome {
     }
     sensor.report(motion);
     return CommandResult.success();
+  }
+
+  @Override
+  public void selectTemperatureMode(TemperatureMode mode) {
+    temperatureAutomation.selectMode(mode);
+  }
+
+  @Override
+  public TemperatureResult reportTemperature(TemperatureReading reading) {
+    if (!temperatureSensor.id().equals(reading.sensorId())) {
+      return new TemperatureResult(CommandResult.unknownDevice(reading.sensorId()), 0);
+    }
+    return TemperatureResult.success(temperatureSensor.report(reading.temperature()));
   }
 
   @Override

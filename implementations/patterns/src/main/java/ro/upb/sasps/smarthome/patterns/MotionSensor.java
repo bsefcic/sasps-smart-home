@@ -1,12 +1,10 @@
 package ro.upb.sasps.smarthome.patterns;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 public final class MotionSensor {
   private final String id;
-  private final List<MotionListener> subscribers = new ArrayList<>();
+  private final SensorListeners<MotionListener> listeners = new SensorListeners<>();
   private boolean motion;
 
   public MotionSensor(String id) {
@@ -18,20 +16,18 @@ public final class MotionSensor {
   }
 
   public void subscribe(MotionListener subscriber) {
-    subscribers.add(Objects.requireNonNull(subscriber, "subscriber"));
+    listeners.subscribe(subscriber);
   }
 
   public void unsubscribe(MotionListener subscriber) {
-    subscribers.remove(subscriber);
+    listeners.unsubscribe(subscriber);
   }
 
   public void report(boolean motion) {
     boolean started = motion && !this.motion;
     this.motion = motion;
     if (started) {
-      for (MotionListener subscriber : subscribers) {
-        subscriber.onMotionDetected(id);
-      }
+      listeners.stream().forEachOrdered(listener -> listener.onMotionDetected(id));
     }
   }
 }

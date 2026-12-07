@@ -19,6 +19,10 @@ public final class ContractChecks {
     requireId(id, "deviceId");
   }
 
+  public static void requireSensorId(String id) {
+    requireId(id, "sensorId");
+  }
+
   public static void requireSceneId(String id) {
     requireId(id, "sceneId");
   }

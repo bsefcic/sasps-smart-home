@@ -7,6 +7,10 @@ public interface SmartHome {
 
   CommandResult reportMotion(String sensorId, boolean motion);
 
+  void selectTemperatureMode(TemperatureMode mode);
+
+  TemperatureResult reportTemperature(TemperatureReading reading);
+
   /**
    * Executes a flat scene after validating every command, without partial effects on invalid input.
    */

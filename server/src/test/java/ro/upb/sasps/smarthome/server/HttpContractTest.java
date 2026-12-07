@@ -31,6 +31,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.ClassPathResource;
 
 abstract class HttpContractTest {
+  private static final String TEMPERATURE_MODE_PATH = "/automation/temperature-mode";
+  private static final String TEMPERATURE_READING_PATH = "/sensors/temperature";
+
   @LocalServerPort int port;
   @Autowired ObjectMapper mapper;
   private final HttpClient client =
@@ -82,6 +85,101 @@ abstract class HttpContractTest {
 
     assertError(post("/sensors/motion", payload), 400, "INVALID_REQUEST");
     assertEquals(before, get("/home").body());
+  }
+
+  @Test
+  void temperatureModesApplyDifferentTargetsAndLeaveOtherDevicesAlone() throws Exception {
+    assertTemperatureMode("comfort");
+    assertTemperatureReading("21.0", 0, 20.0);
+    assertTemperatureReading("16.0", 1, 22.0);
+
+    JsonNode beforeSwitch = json(get("/home"));
+    assertTemperatureMode("eco");
+    assertEquals(beforeSwitch, json(get("/home")));
+    assertTemperatureReading("16.000", 1, 18.0);
+    assertTemperatureReading("16.0", 1, 18.0);
+    assertTemperatureReading("17.0", 0, 18.0);
+
+    assertEquals(200, post("/commands", temperature("living-thermostat", 24)).statusCode());
+    assertTemperatureReading("35.0", 0, 24.0);
+    assertTemperatureMode("comfort");
+    assertTemperatureReading("5.0", 1, 22.0);
+  }
+
+  @Test
+  void rejectsMalformedTemperatureRequestsAndKeepsTheActiveMode() throws Exception {
+    assertTemperatureMode("eco");
+    JsonNode before = json(get("/home"));
+    for (String request :
+        List.of(
+            "{}",
+            "{\"mode\":\"invalid\"}",
+            "{\"mode\":\"ECO\"}",
+            "{\"mode\":null}",
+            "{\"mode\":2}",
+            "{\"mode\":\"comfort\",\"extra\":1}")) {
+      assertError(post(TEMPERATURE_MODE_PATH, request), 400, "INVALID_REQUEST");
+    }
+
+    for (String request :
+        List.of(
+            "{",
+            "{\"temperature\":16.0}",
+            "{\"sensorId\":\"bad id\",\"temperature\":16.0}",
+            "{\"sensorId\":\"living-temperature\",\"temperature\":\"16.0\"}",
+            "{\"sensorId\":\"living-temperature\",\"temperature\":null}",
+            "{\"sensorId\":\"living-temperature\",\"temperature\":16.0,\"temperature\":17.0}",
+            "{\"sensorId\":\"living-temperature\",\"temperature\":16.0} {}")) {
+      assertError(post(TEMPERATURE_READING_PATH, request), 400, "INVALID_REQUEST");
+    }
+    assertError(
+        post(TEMPERATURE_READING_PATH, "{\"sensorId\":\"missing\",\"temperature\":16.0}"),
+        404,
+        "UNKNOWN_DEVICE");
+    assertError(
+        post(TEMPERATURE_READING_PATH, "{\"sensorId\":\"missing\",\"temperature\":16.25}"),
+        422,
+        "INVALID_TEMPERATURE");
+    assertEquals(before, json(get("/home")));
+    assertTemperatureReading("16", 1, 18.0);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"4.9", "35.1", "16.25", "16.00000000000000001", "1e309"})
+  void rejectsOutOfRangeOrOverPreciseTemperatureReadings(String temperature) throws Exception {
+    JsonNode before = json(get("/home"));
+    assertError(
+        post(TEMPERATURE_READING_PATH, temperatureReading(temperature)),
+        422,
+        "INVALID_TEMPERATURE");
+    assertEquals(before, json(get("/home")));
+  }
+
+  private void assertTemperatureMode(String mode) throws Exception {
+    HttpResponse<String> response = post(TEMPERATURE_MODE_PATH, "{\"mode\":\"" + mode + "\"}");
+    assertEquals(200, response.statusCode(), response.body());
+    assertEquals(mapper.readTree("{\"ok\":true,\"mode\":\"" + mode + "\"}"), json(response));
+  }
+
+  private void assertTemperatureReading(String temperature, int count, double target)
+      throws Exception {
+    HttpResponse<String> response = post(TEMPERATURE_READING_PATH, temperatureReading(temperature));
+    assertEquals(200, response.statusCode(), response.body());
+    JsonNode result = json(response);
+    assertTrue(result.get("ok").booleanValue());
+    assertEquals(count, result.get("executedCommands").intValue());
+    JsonNode snapshot = result.get("snapshot");
+    assertEquals(json(get("/home")), snapshot);
+    assertEquals(3, snapshot.get("devices").size());
+    assertEquals(
+        20.0, device(snapshot, "bedroom-thermostat").get("targetTemperature").doubleValue());
+    assertFalse(device(snapshot, "living-light").get("power").booleanValue());
+    assertEquals(
+        target, device(snapshot, "living-thermostat").get("targetTemperature").doubleValue());
+  }
+
+  private static String temperatureReading(String temperature) {
+    return "{\"sensorId\":\"living-temperature\",\"temperature\":" + temperature + "}";
   }
 
   @Test

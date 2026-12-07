@@ -23,6 +23,9 @@ import ro.upb.sasps.smarthome.contracts.SceneResult;
 import ro.upb.sasps.smarthome.contracts.SetLightPower;
 import ro.upb.sasps.smarthome.contracts.SetTargetTemperature;
 import ro.upb.sasps.smarthome.contracts.SmartHome;
+import ro.upb.sasps.smarthome.contracts.TemperatureMode;
+import ro.upb.sasps.smarthome.contracts.TemperatureReading;
+import ro.upb.sasps.smarthome.contracts.TemperatureResult;
 import ro.upb.sasps.smarthome.contracts.ThermostatSnapshot;
 import ro.upb.sasps.smarthome.simulators.VendorALight;
 import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
@@ -30,6 +33,8 @@ import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
 
 /** Direct centralized control; correctness is not intentionally weakened. */
 public final class BaselineHome implements SmartHome {
+  private static final String LIVING_THERMOSTAT = "living-thermostat";
+
   private final Map<String, VendorALight> lights = new LinkedHashMap<>();
 
   private final Map<String, VendorAThermostat> vendorAThermostats = new LinkedHashMap<>();
@@ -40,9 +45,11 @@ public final class BaselineHome implements SmartHome {
 
   private final Map<String, Boolean> motionReadings = new LinkedHashMap<>();
 
+  private TemperatureMode temperatureMode = TemperatureMode.COMFORT;
+
   public BaselineHome() {
     lights.put("living-light", new VendorALight("living-light"));
-    vendorAThermostats.put("living-thermostat", new VendorAThermostat("living-thermostat"));
+    vendorAThermostats.put(LIVING_THERMOSTAT, new VendorAThermostat(LIVING_THERMOSTAT));
     vendorBThermostats.put("bedroom-thermostat", new VendorBThermostat("bedroom-thermostat"));
     motionSensorLights.put("living-motion", "living-light");
     motionReadings.put("living-motion", false);
@@ -59,6 +66,31 @@ public final class BaselineHome implements SmartHome {
       lights.get(motionSensorLights.get(sensorId)).setPower(VendorALight.Power.ENABLED);
     }
     return CommandResult.success();
+  }
+
+  @Override
+  public void selectTemperatureMode(TemperatureMode mode) {
+    temperatureMode = Objects.requireNonNull(mode, "mode");
+  }
+
+  @Override
+  public TemperatureResult reportTemperature(TemperatureReading reading) {
+    if (!"living-temperature".equals(reading.sensorId())) {
+      return new TemperatureResult(CommandResult.unknownDevice(reading.sensorId()), 0);
+    }
+    return switch (temperatureMode) {
+      case COMFORT -> regulateTemperature(reading.temperature(), 21.0, 22.0);
+      case ECO -> regulateTemperature(reading.temperature(), 17.0, 18.0);
+    };
+  }
+
+  private TemperatureResult regulateTemperature(
+      double temperature, double threshold, double target) {
+    if (temperature >= threshold) {
+      return TemperatureResult.success(0);
+    }
+    apply(new SetTargetTemperature(LIVING_THERMOSTAT, target));
+    return TemperatureResult.success(1);
   }
 
   @Override
