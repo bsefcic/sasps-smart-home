@@ -47,12 +47,14 @@ Nu există suite funcționale divergente pentru cele două engines.
 | Liste copiate defensiv și nemodificabile | `snapshotsDefensivelyCopyTheirDeviceList`, `scenesDefensivelyCopyAndHaveFixedBounds` | `protectsSnapshotsAndInstances`, `controlsTemperatureAndPreservesSnapshots`: snapshot vechi stabil și case independente | HTTP verifică snapshot-ul rezultat și starea ulterioară; imutabilitatea obiectelor Java este verificată în contracte/core |
 | Scene imbricate: ordine în adâncime, reutilizare, număr de comenzi executate, limitele 5/50 acceptate | `NestedSceneContractTest` | `NestedSceneAcceptanceTest`: `executesTheContractExample`, `executesDepthFirstInDefinedOrder`, `acceptsTheLimits` | `executesNestedScenesAndCountsEveryExpandedCommand` |
 | Scene imbricate respinse: referință lipsă, cicluri directe/indirecte, adâncime 6, 51 de comenzi expandate, comandă invalidă sau dispozitiv invalid în subscenă, definiție inaccesibilă, ordinea etapelor de validare, fără efecte | `NestedSceneContractTest`: `commandPath`, `InvalidSceneEntry` | `rejectsInvalidScenesWithoutEffects`, cu rezultate așteptate explicite | `rejectsNestedScenesWithTheirCommandPathAndNoEffects`, `rejectsInvalidNestedStructureWithoutALocation`, `rejectsFiftyOneDefinitionsAndKeepsReferencesOutOfFlatScenes` |
+| Membrii casei: citire de către orice membru, gestionare și transfer de către proprietar, case fără stare comună | `HouseholdContractTest`: nume ASCII, litere mici, rezultate | `HouseholdAcceptanceTest`: `everyMemberReadsTheList`, `theOwnerManagesMembers`, `homesHaveSeparateMembers` | `HouseholdHttpContractTest`: `everyMemberReadsTheListAndOneMember`, `theOwnerManagesMembersAndTransfersOwnership` |
+| Membrii casei respinși: X-Member lipsă sau invalid, acces interzis, regulile proprietarului, membru existent sau necunoscut, fără efecte | `rejectsInvalidMemberNames` | `rejectsChangesWithoutEffects`, `rejectsInvalidNamesAtTheEngineBoundary` | `rejectedRequestsLeaveTheMembersUnchanged`, `allowsTheMemberHeaderAndMethodsForTheReactOrigin` |
 | Acces concurent și snapshot aferent propriei comenzi | — | Engines sunt folosite serial | `serializesConcurrentCommandsWithTheirOwnResultSnapshot`: lock-ul comun din server |
 
 Clasele de contract sunt în `shared/contracts/src/test/java`, cele core în
 `acceptance-tests/src/test/java`, iar cele HTTP în `server/src/test/java`.
 Testele unitare pentru simulator, Adapter, Command, SceneCommand, SceneCompiler și Household/Proxy
-rămân în modulele lor. Matricea de mai sus descrie verificările comune ale contractului S1 și ale scenelor imbricate din S2-03;
+rămân în modulele lor. Matricea de mai sus descrie verificările comune ale contractului S1, ale scenelor imbricate din S2-03 și ale membrilor casei din S2-10;
 nu pretinde că orice regulă este repetată la toate nivelurile.
 
 ## Guard pentru dependențe directe

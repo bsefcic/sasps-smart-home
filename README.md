@@ -64,6 +64,8 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/commands -Conte
 
 **S2-03 implementat:** scene imbricate cu definiții locale în `scenes` și referințe `scene-ref`, în ambele engines. Parcurgerea este în adâncime, de la stânga la dreapta; o subscenă refolosită se execută la fiecare referință. Referințele lipsă, ciclurile, adâncimea peste 5, peste 50 de comenzi expandate, definițiile inaccesibile și comenzile invalide din subscene sunt respinse fără efecte, cu `commandPath`. Vezi [contractul S2](docs/contracts-sprint-2.md#scene-imbricate).
 
+**S2-10 implementat:** membrii casei se gestionează prin `/api/v1/household`, în ambele engines. Membrul care face cererea se trimite în header-ul `X-Member`; orice membru citește lista, iar doar proprietarul o modifică și transferă rolul `owner`. Fiecare casă are propriii membri, fără Singleton. Vezi [contractul S2](docs/contracts-sprint-2.md#membrii-casei).
+
 React nu este implementat și nu este necesar pentru S1. Îl putem conecta ulterior la API; origin-urile implicite permise sunt http://localhost:5173 și http://localhost:3000. Nu sunt necesare hardware, baze de date, Docker sau chei API.
 
 ## Module

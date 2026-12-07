@@ -3,24 +3,25 @@ package ro.upb.sasps.smarthome.patterns;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import ro.upb.sasps.smarthome.contracts.MemberRole;
 
-/** Simple in-memory household for tests, independent of the application singleton. */
+/** Simple in-memory household for tests, without the rules of the real Household. */
 final class FakeHouseholdMembers implements HouseholdMembers {
-  private final Map<String, Role> members = new LinkedHashMap<>();
+  private final Map<String, MemberRole> members = new LinkedHashMap<>();
 
-  FakeHouseholdMembers(Map<String, Role> initialMembers) {
+  FakeHouseholdMembers(Map<String, MemberRole> initialMembers) {
     members.putAll(initialMembers);
   }
 
   @Override
-  public synchronized void add(String name, Role role) {
+  public synchronized void add(String name, MemberRole role) {
     if (members.putIfAbsent(name, role) != null) {
       throw new IllegalArgumentException("Member already exists: " + name);
     }
   }
 
   @Override
-  public synchronized void changeRole(String name, Role role) {
+  public synchronized void changeRole(String name, MemberRole role) {
     if (members.replace(name, role) == null) {
       throw new IllegalArgumentException("Unknown member: " + name);
     }
@@ -33,17 +34,17 @@ final class FakeHouseholdMembers implements HouseholdMembers {
 
   @Override
   public synchronized void transferOwnership(String newOwner) {
-    members.replaceAll((name, role) -> role == Role.OWNER ? Role.ADULT : role);
-    members.replace(newOwner, Role.OWNER);
+    members.replaceAll((name, role) -> role == MemberRole.OWNER ? MemberRole.ADULT : role);
+    members.replace(newOwner, MemberRole.OWNER);
   }
 
   @Override
-  public synchronized Optional<Role> roleOf(String name) {
+  public synchronized Optional<MemberRole> roleOf(String name) {
     return Optional.ofNullable(members.get(name));
   }
 
   @Override
-  public synchronized Map<String, Role> members() {
+  public synchronized Map<String, MemberRole> members() {
     return Map.copyOf(members);
   }
 }

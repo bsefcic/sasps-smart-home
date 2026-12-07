@@ -4,7 +4,8 @@ info:
   version: 1.1.0
   description: >-
     Contract v1. Implements light control, Vendor A and B thermostat control,
-    motion readings, home snapshots, and flat and nested scenes.
+    motion readings, home snapshots, flat and nested scenes, and household
+    members with role-based permissions.
     Baseline and patterns expose the same HTTP contract. Scene commands are
     validated before execution. A rejected command inside a flat scene reports a
     zero-based commandIndex, an element of a nested scene reports a commandPath,
@@ -138,8 +139,128 @@ paths:
         '422': {$ref: '#/components/responses/Error'}
         '415': {$ref: '#/components/responses/Error'}
         '500': {$ref: '#/components/responses/Error'}
+  /api/v1/household/members:
+    get:
+      operationId: listMembers
+      description: Every member can read the list, in the order members were added.
+      parameters: [{$ref: '#/components/parameters/Member'}]
+      responses:
+        '200': {$ref: '#/components/responses/Members'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: addMember
+      description: Owner only. The owner role is given only by transferring ownership.
+      parameters: [{$ref: '#/components/parameters/Member'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Member'}
+            example: {name: radu, role: child}
+      responses:
+        '200': {$ref: '#/components/responses/Members'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+  /api/v1/household/members/{name}:
+    parameters:
+      - {$ref: '#/components/parameters/Member'}
+      - {name: name, in: path, required: true, schema: {$ref: '#/components/schemas/MemberName'}}
+    get:
+      operationId: getMember
+      description: Every member can read one member.
+      responses:
+        '200':
+          description: The requested member.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberResponse'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+    put:
+      operationId: changeMemberRole
+      description: Owner only. Keeps the position of the member; the owner keeps its role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [role]
+              properties:
+                role: {$ref: '#/components/schemas/MemberRole'}
+            example: {role: adult}
+      responses:
+        '200': {$ref: '#/components/responses/Members'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: removeMember
+      description: Owner only. The owner cannot be removed.
+      responses:
+        '200': {$ref: '#/components/responses/Members'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+  /api/v1/household/owner:
+    post:
+      operationId: transferOwnership
+      description: Owner only. The previous owner becomes an adult.
+      parameters: [{$ref: '#/components/parameters/Member'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: {$ref: '#/components/schemas/MemberName'}
+            example: {name: mihai}
+      responses:
+        '200': {$ref: '#/components/responses/Members'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
 components:
+  parameters:
+    Member:
+      name: X-Member
+      in: header
+      required: true
+      description: >-
+        The member making the request. Identifies the member in the simulation;
+        it is not authentication. Missing or invalid gives 400; a non-member or a
+        member without the needed role gives 403.
+      schema: {$ref: '#/components/schemas/MemberName'}
   responses:
+    Members:
+      description: Members after the operation, in the order they were added
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/MembersResponse'}
+          example:
+            ok: true
+            members:
+              - {name: ana, role: owner}
+              - {name: mihai, role: adult}
+              - {name: ioana, role: child}
     Execution:
       description: Operation completed; snapshot captured under the session lock
       content:
@@ -283,6 +404,38 @@ components:
         ok: {type: boolean, enum: [true]}
         executedCommands: {type: integer, minimum: 1, maximum: 50}
         snapshot: {$ref: '#/components/schemas/HomeSnapshot'}
+    MemberName:
+      type: string
+      pattern: '^[A-Za-z][A-Za-z0-9]{0,63}$'
+      description: Compared without letter case and returned in lowercase.
+      example: ana
+    MemberRole:
+      type: string
+      enum: [owner, adult, child]
+    Member:
+      type: object
+      additionalProperties: false
+      required: [name, role]
+      properties:
+        name: {$ref: '#/components/schemas/MemberName'}
+        role: {$ref: '#/components/schemas/MemberRole'}
+    MembersResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, members]
+      properties:
+        ok: {type: boolean, enum: [true]}
+        members:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/Member'}
+    MemberResponse:
+      type: object
+      additionalProperties: false
+      required: [ok, member]
+      properties:
+        ok: {type: boolean, enum: [true]}
+        member: {$ref: '#/components/schemas/Member'}
     ErrorResponse:
       type: object
       additionalProperties: false
@@ -298,7 +451,7 @@ components:
           properties:
             code:
               type: string
-              enum: [INVALID_REQUEST, INVALID_COMMAND, INVALID_TEMPERATURE, INVALID_SCENE, UNKNOWN_SCENE, SCENE_CYCLE, SCENE_LIMIT_EXCEEDED, UNKNOWN_DEVICE, INCOMPATIBLE_DEVICE, NOT_IMPLEMENTED, NOT_FOUND, INTERNAL_ERROR]
+              enum: [INVALID_REQUEST, INVALID_COMMAND, INVALID_TEMPERATURE, INVALID_SCENE, UNKNOWN_SCENE, SCENE_CYCLE, SCENE_LIMIT_EXCEEDED, UNKNOWN_DEVICE, INCOMPATIBLE_DEVICE, ACCESS_DENIED, UNKNOWN_MEMBER, MEMBER_EXISTS, OWNER_CONSTRAINT, NOT_IMPLEMENTED, NOT_FOUND, INTERNAL_ERROR]
             message: {type: string}
             commandIndex:
               type: integer

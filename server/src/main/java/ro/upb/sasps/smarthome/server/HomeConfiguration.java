@@ -31,8 +31,8 @@ public class HomeConfiguration {
         registry
             .addMapping("/api/**")
             .allowedOrigins(allowed)
-            .allowedMethods("GET", "POST", "OPTIONS")
-            .allowedHeaders("Content-Type");
+            .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            .allowedHeaders("Content-Type", HouseholdController.MEMBER_HEADER);
       }
     };
   }
