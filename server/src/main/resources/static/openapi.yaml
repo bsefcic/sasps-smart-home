@@ -150,8 +150,17 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/TemperatureModeRequest'}
-            example: {mode: eco}
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode]
+              properties:
+                mode: {$ref: '#/components/schemas/TemperatureMode'}
+            examples:
+              comfort:
+                value: {mode: comfort}
+              eco:
+                value: {mode: eco}
       responses:
         '200':
           description: Active mode after selection.
@@ -169,12 +178,19 @@ paths:
         Every accepted living-temperature reading applies the
         active policy to living-thermostat. Comfort sets 22°C below 21°C. Eco
         sets 18°C below 17°C. At or above the mode threshold, the target is
-        retained. A repeated reading still applies the policy. Each reading and its effects are handled under the session lock.
+        retained. A repeated reading still applies the policy. The reading and
+        its effects are handled under the session lock.
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/TemperatureReading'}
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sensorId, temperature]
+              properties:
+                sensorId: {$ref: '#/components/schemas/DeviceId'}
+                temperature: {$ref: '#/components/schemas/Temperature'}
             example: {sensorId: living-temperature, temperature: 16.0}
       responses:
         '200':
@@ -463,12 +479,6 @@ components:
     TemperatureMode:
       type: string
       enum: [comfort, eco]
-    TemperatureModeRequest:
-      type: object
-      additionalProperties: false
-      required: [mode]
-      properties:
-        mode: {$ref: '#/components/schemas/TemperatureMode'}
     TemperatureModeResponse:
       type: object
       additionalProperties: false
@@ -476,13 +486,6 @@ components:
       properties:
         ok: {type: boolean, enum: [true]}
         mode: {$ref: '#/components/schemas/TemperatureMode'}
-    TemperatureReading:
-      type: object
-      additionalProperties: false
-      required: [sensorId, temperature]
-      properties:
-        sensorId: {$ref: '#/components/schemas/DeviceId'}
-        temperature: {$ref: '#/components/schemas/Temperature'}
     TemperatureReadingResponse:
       type: object
       additionalProperties: false

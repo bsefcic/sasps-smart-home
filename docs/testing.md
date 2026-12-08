@@ -1,8 +1,8 @@
-# Verificări S1 — echivalență și separare arhitecturală
+# Verificări — echivalență și separare arhitecturală
 
 Acest document corespunde taskului [S1-10 din ClickUp](https://app.clickup.com/t/1500510000000520/1ampjurnxmg),
 numit „Revizuirea suitei comune și protejarea separării engines” în secțiunea 07 din
-[ghidul local S1](tasks-sprint-1.md). Specificația rămâne [contractul v1](contracts-v1.md).
+[ghidul local S1](tasks-sprint-1.md). Suita acoperă [contractul v1](contracts-v1.md) și extensiile din [Sprintul 2](contracts-sprint-2.md).
 
 ## Cum se rulează
 
@@ -36,7 +36,7 @@ Nu există suite funcționale divergente pentru cele două engines.
 | Bec on/off și stare păstrată între apeluri | `SetLightPower` | `appliesPowerCommands` | `executesReferenceFixtures`, `executesMixedScenesInOrderAndReturnsFinalSnapshot` |
 | Temperatură 5/35°C, pas 0.1 și repetarea aceleiași valori | `acceptsExactTemperatureBoundsAndTenths` | `controlsTemperatureAndPreservesSnapshots` | `temperaturePersistsAcrossRequests` |
 | Temperatură în afara intervalului și precizie invalidă | `rejectsInvalidTemperature` | `rejectsWrongTypesAndUnknownThermostats` | `invalidTemperatureIs422`: 422, fără modificări |
-| NaN și ±Infinity | `rejectsInvalidTemperature`: `IllegalArgumentException` | `rejectsWrongTypesAndUnknownThermostats`: respingere la construirea comenzii | `rejectsNonJsonNumbersAndNumericStrings`: tokeni JSON nevalizi sau string-uri → 400; `invalidTemperatureIs422`: ±1e309 → 422 după conversia numerică, fără modificări |
+| NaN, ±Infinity și numere JSON în afara intervalului | `rejectsInvalidTemperature`: `IllegalArgumentException` | `rejectsWrongTypesAndUnknownThermostats`: respingere la construirea comenzii | `rejectsNonJsonNumbersAndNumericStrings`: tokeni JSON nevalizi sau string-uri → 400; `invalidTemperatureIs422`: ±1e309 → 422, fără modificări |
 | ID invalid, null, spații și limita 64/65 | `rejectsInvalidIds`, `deviceIdsHaveA64CharacterLimit`, pentru ambele comenzi | Validarea are loc în constructor, înaintea engine-ului | Shape-ul JSON este verificat de `rejectsMalformedOrWrongShapeWithoutMutating`; limitele exhaustive ale ID-ului sunt testate la nivel de contract |
 | Dispozitiv necunoscut și ambele incompatibilități | Rezultate comune `CommandResult` | `rejectsUnknownDeviceWithoutSideEffects`, `rejectsWrongTypesAndUnknownThermostats` | `rejectsReferenceFixturesWithoutChangingState`, `inventoryErrorsDoNotMutateState` |
 | Scene mixte, ordine, ultima setare câștigă | `SceneRequest` | `executesMixedScenesInOrder` | `executesMixedScenesInOrderAndReturnsFinalSnapshot` |

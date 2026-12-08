@@ -51,18 +51,18 @@ public final class PatternsHome implements SmartHome {
 
   public PatternsHome() {
     Light light = new VendorALightAdapter(new VendorALight(LIVING_LIGHT_ID));
-    lights.put(light.id(), light);
+    lights.put(LIVING_LIGHT_ID, light);
     Thermostat livingThermostat =
         new VendorAThermostatAdapter(new VendorAThermostat(LIVING_THERMOSTAT_ID));
-    thermostats.put(livingThermostat.id(), livingThermostat);
+    thermostats.put(LIVING_THERMOSTAT_ID, livingThermostat);
     thermostats.put(
         BEDROOM_THERMOSTAT_ID,
         new VendorBThermostatAdapter(new VendorBThermostat(BEDROOM_THERMOSTAT_ID)));
     MotionSensor sensor = new MotionSensor(LIVING_MOTION_SENSOR_ID);
     sensor.subscribe(new MotionLightAutomation(light));
-    motionSensors.put(sensor.id(), sensor);
+    motionSensors.put(LIVING_MOTION_SENSOR_ID, sensor);
     temperatureAutomation = new TemperatureAutomation(livingThermostat);
-    temperatureSensor.subscribe(temperatureAutomation::onReading);
+    temperatureSensor.subscribe(temperatureAutomation);
   }
 
   @Override
@@ -83,7 +83,7 @@ public final class PatternsHome implements SmartHome {
   @Override
   public TemperatureResult reportTemperature(TemperatureReading reading) {
     if (!temperatureSensor.id().equals(reading.sensorId())) {
-      return new TemperatureResult(CommandResult.unknownDevice(reading.sensorId()), 0);
+      return TemperatureResult.failure(CommandResult.unknownDevice(reading.sensorId()));
     }
     return TemperatureResult.success(temperatureSensor.report(reading.temperature()));
   }

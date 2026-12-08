@@ -87,7 +87,7 @@ public final class BaselineHome implements SmartHome {
   @Override
   public TemperatureResult reportTemperature(TemperatureReading reading) {
     if (!LIVING_TEMPERATURE_SENSOR_ID.equals(reading.sensorId())) {
-      return new TemperatureResult(CommandResult.unknownDevice(reading.sensorId()), 0);
+      return TemperatureResult.failure(CommandResult.unknownDevice(reading.sensorId()));
     }
     return switch (temperatureMode) {
       case COMFORT -> regulateTemperature(reading.temperature(), 21.0, 22.0);

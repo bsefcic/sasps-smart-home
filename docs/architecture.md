@@ -20,16 +20,16 @@ Scopul SASPS este să comparăm costul și beneficiile acestor alegeri: cât cod
 | Dispozitive | Bec și termostat Vendor A, 20.0°C inițial | Bec și termostat Vendor A; temperatură în Celsius | Al doilea producător în S2 |
 | Comenzi | Controlul becului și termostatului în ambele engines | Control identic pentru ambele dispozitive | Extensii rezervate evaluării |
 | Scenarii | Scenarii plate și imbricate (S2-03), prevalidate integral, executate în ordine | Listă plată de 1–50 comenzi, validată integral înainte de execuție | — |
-| Patterns | Command și Adapter pentru bec și termostat; SceneCommand (Composite) pentru scenarii plate și imbricate | Command, Adapter și compunere prin SceneCommand | Observer și Strategy în S2 |
+| Patterns | Command și Adapter pentru dispozitive, Composite pentru scene, Observer pentru senzori, Strategy pentru Confort/Eco și Proxy pentru membri | Command, Adapter și compunere prin SceneCommand | Extensii rezervate evaluării |
 | Evaluare | Teste comune core și HTTP; CI | Contor LOC, măsurători inițiale și demo | Pilot AI în S2, evaluare finală în S3 |
 
 **Controlul manual al termostatului este implementat (S1-04).** Baseline folosește direct VendorAThermostat, iar patterns folosește SetTargetTemperatureCommand și VendorAThermostatAdapter. Scenariile sunt implementate (S1-05): baseline validează integral și apoi execută prin buclă; patterns validează și construiește comenzile înainte de delegarea către SceneCommand. Scenele imbricate sunt implementate (S2-03): baseline expandează recursiv definițiile într-o listă plată, o validează și apoi o execută; patterns construiește prin `SceneCompiler` un arbore de `SceneCommand`, cu un nod pentru fiecare referință. Diagramele marcate „țintă S1” descriu implementarea de realizat, nu cod deja livrat.
 
-Planul S2 este direcția de extindere din [scope](scope.md). API-urile noi pentru senzori, automatizări și nesting se fixează la planificarea S2. Nu le inventăm în stories S1. Acestea sunt decizii ale echipei, nu cerințe suplimentare atribuite profesorului.
+[Contractul REST pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [Scope-ul proiectului](scope.md) prezintă planul pe sprinturi.
 
 ## 3. Imagine de ansamblu la rulare
 
-**Stadiu: funcționează acum pentru bec.** Același JAR se pornește în două procese numai când vrem să comparăm variantele:
+Același JAR se pornește în două procese când vrem să comparăm variantele:
 
 ```mermaid
 flowchart TD

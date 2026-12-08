@@ -1,12 +1,12 @@
 package ro.upb.sasps.smarthome.patterns;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 /** The ordered subscriptions for one sensor. */
-final class SensorListeners<L> {
+final class SensorListeners<L> implements Iterable<L> {
   private final List<L> subscribers = new ArrayList<>();
 
   void subscribe(L listener) {
@@ -17,7 +17,8 @@ final class SensorListeners<L> {
     subscribers.remove(listener);
   }
 
-  Stream<L> stream() {
-    return subscribers.stream();
+  @Override
+  public Iterator<L> iterator() {
+    return subscribers.iterator();
   }
 }

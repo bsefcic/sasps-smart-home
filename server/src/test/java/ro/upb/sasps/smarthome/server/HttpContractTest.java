@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -217,10 +218,10 @@ abstract class HttpContractTest {
     assertEquals(200, response.statusCode(), response.body());
     JsonNode expected = mapper.readTree(fixture("responses/s1-initial-home.json"));
     ((ObjectNode) device(expected, "bedroom-thermostat"))
-        .put("targetTemperature", bedroomTemperature);
+        .put("targetTemperature", BigDecimal.valueOf(bedroomTemperature));
     ((ObjectNode) device(expected, "living-light")).put("power", power);
     ((ObjectNode) device(expected, "living-thermostat"))
-        .put("targetTemperature", livingTemperature);
+        .put("targetTemperature", BigDecimal.valueOf(livingTemperature));
     assertEquals(
         mapper
             .createObjectNode()
@@ -290,7 +291,7 @@ abstract class HttpContractTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"100", "4.9", "35.1", "22.25", "1e309", "-1e309"})
+  @ValueSource(strings = {"100", "4.9", "35.1", "22.25", "22.00000000000000001", "1e309", "-1e309"})
   void invalidTemperatureIs422(String temperature) throws Exception {
     String before = get("/home").body();
     for (String thermostatId : List.of("living-thermostat", "bedroom-thermostat")) {
@@ -447,10 +448,14 @@ abstract class HttpContractTest {
     }
   }
 
-  @Test
-  void validatesEverySceneInputBeforeCallingEngine() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"100", "22.00000000000000001"})
+  void validatesEverySceneInputBeforeCallingEngine(String temperature) throws Exception {
     String before = get("/home").body();
-    String scene = fixture("scenes/invalid-middle.json").replace("living-light", "missing");
+    String scene =
+        fixture("scenes/invalid-middle.json")
+            .replace("living-light", "missing")
+            .replace("\"temperature\": 100", "\"temperature\": " + temperature);
     HttpResponse<String> response = post("/scenes/execute", scene);
     assertError(response, 422, "INVALID_TEMPERATURE");
     assertEquals(1, json(response).get("error").get("commandIndex").intValue());

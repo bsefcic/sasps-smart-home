@@ -46,7 +46,7 @@ public final class HomeController {
   }
 
   @PostMapping(value = "/sensors/temperature", consumes = "application/json")
-  public ExecutionResponse reportTemperature(@RequestBody String body) {
+  public ExecutionResponse reportTemperature(@RequestBody JsonNode body) {
     return session.reportTemperature(mapper.temperatureReading(body));
   }
 

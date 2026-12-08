@@ -1,10 +1,7 @@
 package ro.upb.sasps.smarthome.server;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,13 +27,6 @@ import ro.upb.sasps.smarthome.contracts.TemperatureReading;
 /** HTTP shape/type validation only; no inventory lookup or scene execution. */
 @Component
 public final class RequestMapper {
-  private final ObjectReader exactNumberReader;
-
-  public RequestMapper(ObjectMapper mapper) {
-    exactNumberReader =
-        mapper.readerFor(JsonNode.class).with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
-  }
-
   public HomeCommand command(JsonNode node) {
     requireObject(node);
     String type = text(node, "type");
@@ -60,26 +50,13 @@ public final class RequestMapper {
       }
       return new SetLightPower(id, node.get("power").booleanValue());
     }
-    JsonNode value = node.get("temperature");
-    if (!value.isNumber()) {
-      throw new ApiException(ErrorCode.INVALID_REQUEST, "temperature must be a number");
-    }
-    try {
-      return new SetTargetTemperature(id, value.doubleValue());
-    } catch (IllegalArgumentException exception) {
-      throw new ApiException(ErrorCode.INVALID_TEMPERATURE, exception.getMessage());
-    }
+    return new SetTargetTemperature(id, temperature(node));
   }
 
   public MotionReading motionReading(JsonNode node) {
     requireObject(node);
     exactFields(node, Set.of("sensorId", "motion"));
-    String id = text(node, "sensorId");
-    try {
-      ContractChecks.requireDeviceId(id);
-    } catch (IllegalArgumentException exception) {
-      throw new ApiException(ErrorCode.INVALID_REQUEST, exception.getMessage());
-    }
+    String id = sensorId(node);
     if (!node.get("motion").isBoolean()) {
       throw new ApiException(ErrorCode.INVALID_REQUEST, "motion must be a boolean");
     }
@@ -89,39 +66,40 @@ public final class RequestMapper {
   public TemperatureMode temperatureMode(JsonNode node) {
     requireObject(node);
     exactFields(node, Set.of("mode"));
-    return switch (text(node, "mode")) {
-      case "comfort" -> TemperatureMode.COMFORT;
-      case "eco" -> TemperatureMode.ECO;
-      default -> throw new ApiException(ErrorCode.INVALID_REQUEST, "mode must be comfort or eco");
-    };
+    String mode = text(node, "mode");
+    for (TemperatureMode value : TemperatureMode.values()) {
+      if (value.name().toLowerCase(Locale.ROOT).equals(mode)) {
+        return value;
+      }
+    }
+    throw new ApiException(ErrorCode.INVALID_REQUEST, "mode must be comfort or eco");
   }
 
-  public TemperatureReading temperatureReading(String body) {
-    // Validate the JSON number before a rounded double can hide extra decimal places.
-    JsonNode node;
-    try {
-      node = exactNumberReader.readValue(body);
-    } catch (JsonProcessingException exception) {
-      throw new ApiException(ErrorCode.INVALID_REQUEST, "Request body must be valid JSON.");
-    }
+  public TemperatureReading temperatureReading(JsonNode node) {
     requireObject(node);
     exactFields(node, Set.of("sensorId", "temperature"));
+    return new TemperatureReading(sensorId(node), temperature(node));
+  }
+
+  private static String sensorId(JsonNode node) {
     String id = text(node, "sensorId");
     try {
       ContractChecks.requireSensorId(id);
+      return id;
     } catch (IllegalArgumentException exception) {
       throw new ApiException(ErrorCode.INVALID_REQUEST, exception.getMessage());
     }
+  }
+
+  private static double temperature(JsonNode node) {
     JsonNode value = node.get("temperature");
     if (!value.isNumber()) {
       throw new ApiException(ErrorCode.INVALID_REQUEST, "temperature must be a number");
     }
     try {
-      TemperatureReading reading = new TemperatureReading(id, value.doubleValue());
-      if (value.decimalValue().stripTrailingZeros().scale() > 1) {
-        throw new IllegalArgumentException("temperature must be 5–35 Celsius in steps of 0.1");
-      }
-      return reading;
+      BigDecimal decimal = value.decimalValue();
+      ContractChecks.requireTemperature(decimal);
+      return decimal.doubleValue();
     } catch (IllegalArgumentException exception) {
       throw new ApiException(ErrorCode.INVALID_TEMPERATURE, exception.getMessage());
     }

@@ -27,7 +27,9 @@ public final class MotionSensor {
     boolean started = motion && !this.motion;
     this.motion = motion;
     if (started) {
-      listeners.stream().forEachOrdered(listener -> listener.onMotionDetected(id));
+      for (MotionListener listener : listeners) {
+        listener.onMotionDetected(id);
+      }
     }
   }
 }

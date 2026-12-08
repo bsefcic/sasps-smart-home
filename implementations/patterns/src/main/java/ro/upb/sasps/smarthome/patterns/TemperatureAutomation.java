@@ -1,9 +1,10 @@
 package ro.upb.sasps.smarthome.patterns;
 
+import java.util.Objects;
 import java.util.OptionalDouble;
 import ro.upb.sasps.smarthome.contracts.TemperatureMode;
 
-final class TemperatureAutomation {
+final class TemperatureAutomation implements TemperatureListener {
   @FunctionalInterface
   private interface TemperaturePolicy {
     OptionalDouble targetFor(double temperature);
@@ -18,7 +19,7 @@ final class TemperatureAutomation {
   private TemperaturePolicy policy = COMFORT;
 
   TemperatureAutomation(Thermostat thermostat) {
-    this.thermostat = thermostat;
+    this.thermostat = Objects.requireNonNull(thermostat, "thermostat");
   }
 
   void selectMode(TemperatureMode mode) {
@@ -29,7 +30,8 @@ final class TemperatureAutomation {
         };
   }
 
-  int onReading(double temperature) {
+  @Override
+  public int onTemperatureReading(double temperature) {
     OptionalDouble target = policy.targetFor(temperature);
     if (target.isEmpty()) {
       return 0;

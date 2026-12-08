@@ -31,7 +31,7 @@ class TemperatureAcceptanceTest {
     assertReading(home, 16.0, 1, 22.0);
 
     home.selectTemperatureMode(TemperatureMode.ECO);
-    assertEquals(snapshot(20.0, 22.0), home.getSnapshot());
+    assertEquals(snapshot(22.0), home.getSnapshot());
     assertReading(home, 16.0, 1, 18.0);
     assertReading(home, 16.0, 1, 18.0);
     assertReading(home, 16.9, 1, 18.0);
@@ -39,7 +39,7 @@ class TemperatureAcceptanceTest {
     assertReading(home, 17.1, 0, 18.0);
 
     home.selectTemperatureMode(TemperatureMode.COMFORT);
-    assertEquals(snapshot(20.0, 18.0), home.getSnapshot());
+    assertEquals(snapshot(18.0), home.getSnapshot());
     assertReading(home, 16.0, 1, 22.0);
   }
 
@@ -51,12 +51,12 @@ class TemperatureAcceptanceTest {
     assertEquals(
         CommandResult.success(), home.execute(new SetTargetTemperature("living-thermostat", 24.0)));
     assertEquals(
-        new TemperatureResult(CommandResult.unknownDevice("missing"), 0),
+        TemperatureResult.failure(CommandResult.unknownDevice("missing")),
         home.reportTemperature(new TemperatureReading("missing", 16.0)));
     assertThrows(
         IllegalArgumentException.class,
         () -> home.reportTemperature(new TemperatureReading("living-temperature", 16.25)));
-    assertEquals(snapshot(20.0, 24.0), home.getSnapshot());
+    assertEquals(snapshot(24.0), home.getSnapshot());
 
     assertReading(home, 17.0, 0, 24.0);
     assertReading(factory.get(), 16.0, 1, 22.0);
@@ -67,13 +67,13 @@ class TemperatureAcceptanceTest {
     assertEquals(
         TemperatureResult.success(count),
         home.reportTemperature(new TemperatureReading("living-temperature", temperature)));
-    assertEquals(snapshot(20.0, target), home.getSnapshot());
+    assertEquals(snapshot(target), home.getSnapshot());
   }
 
-  private static HomeSnapshot snapshot(double bedroom, double living) {
+  private static HomeSnapshot snapshot(double living) {
     return new HomeSnapshot(
         List.of(
-            new ThermostatSnapshot("bedroom-thermostat", bedroom),
+            new ThermostatSnapshot("bedroom-thermostat", 20.0),
             new LightSnapshot("living-light", false),
             new ThermostatSnapshot("living-thermostat", living)));
   }

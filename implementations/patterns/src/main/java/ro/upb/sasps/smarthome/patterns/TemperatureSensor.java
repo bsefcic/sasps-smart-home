@@ -1,25 +1,29 @@
 package ro.upb.sasps.smarthome.patterns;
 
-import java.util.function.DoubleToIntFunction;
+import java.util.Objects;
 
 /** Publishes each accepted reading, including repeated values. */
 final class TemperatureSensor {
   private final String id;
-  private final SensorListeners<DoubleToIntFunction> listeners = new SensorListeners<>();
+  private final SensorListeners<TemperatureListener> listeners = new SensorListeners<>();
 
   TemperatureSensor(String id) {
-    this.id = id;
+    this.id = Objects.requireNonNull(id, "id");
   }
 
   String id() {
     return id;
   }
 
-  void subscribe(DoubleToIntFunction listener) {
+  void subscribe(TemperatureListener listener) {
     listeners.subscribe(listener);
   }
 
   int report(double temperature) {
-    return listeners.stream().mapToInt(listener -> listener.applyAsInt(temperature)).sum();
+    int executedCommands = 0;
+    for (TemperatureListener listener : listeners) {
+      executedCommands += listener.onTemperatureReading(temperature);
+    }
+    return executedCommands;
   }
 }

@@ -38,8 +38,12 @@ paths:
               additionalProperties: false
               required: [mode]
               properties:
-                mode: {type: string, enum: [comfort, eco]}
-            example: {mode: eco}
+                mode: {$ref: '../server/src/main/resources/static/openapi.yaml#/components/schemas/TemperatureMode'}
+            examples:
+              comfort:
+                value: {mode: comfort}
+              eco:
+                value: {mode: eco}
       responses:
         '200':
           description: Active mode after selection.
@@ -57,7 +61,8 @@ paths:
         Every accepted living-temperature reading applies the
         active policy to living-thermostat. Comfort sets 22°C below 21°C. Eco
         sets 18°C below 17°C. At or above the mode threshold, the target is
-        retained. A repeated reading still applies the policy. Each reading and its effects are handled under the session lock.
+        retained. A repeated reading still applies the policy. The reading and
+        its effects are handled under the session lock.
       requestBody:
         required: true
         content:
