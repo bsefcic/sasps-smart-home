@@ -31,6 +31,12 @@ import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
 import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
 
 public final class PatternsHome implements SmartHome {
+  private static final String LIVING_LIGHT_ID = "living-light";
+  private static final String LIVING_THERMOSTAT_ID = "living-thermostat";
+  private static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
+  private static final String LIVING_MOTION_SENSOR_ID = "living-motion";
+  private static final String LIVING_TEMPERATURE_SENSOR_ID = "living-temperature";
+
   private final Map<String, Light> lights = new LinkedHashMap<>();
 
   private final Map<String, Thermostat> thermostats = new LinkedHashMap<>();
@@ -39,19 +45,20 @@ public final class PatternsHome implements SmartHome {
 
   private final Household household = new Household();
 
-  private final TemperatureSensor temperatureSensor = new TemperatureSensor("living-temperature");
+  private final TemperatureSensor temperatureSensor =
+      new TemperatureSensor(LIVING_TEMPERATURE_SENSOR_ID);
   private final TemperatureAutomation temperatureAutomation;
 
   public PatternsHome() {
-    Light light = new VendorALightAdapter(new VendorALight("living-light"));
+    Light light = new VendorALightAdapter(new VendorALight(LIVING_LIGHT_ID));
     lights.put(light.id(), light);
     Thermostat livingThermostat =
-        new VendorAThermostatAdapter(new VendorAThermostat("living-thermostat"));
+        new VendorAThermostatAdapter(new VendorAThermostat(LIVING_THERMOSTAT_ID));
     thermostats.put(livingThermostat.id(), livingThermostat);
     thermostats.put(
-        "bedroom-thermostat",
-        new VendorBThermostatAdapter(new VendorBThermostat("bedroom-thermostat")));
-    MotionSensor sensor = new MotionSensor("living-motion");
+        BEDROOM_THERMOSTAT_ID,
+        new VendorBThermostatAdapter(new VendorBThermostat(BEDROOM_THERMOSTAT_ID)));
+    MotionSensor sensor = new MotionSensor(LIVING_MOTION_SENSOR_ID);
     sensor.subscribe(new MotionLightAutomation(light));
     motionSensors.put(sensor.id(), sensor);
     temperatureAutomation = new TemperatureAutomation(livingThermostat);

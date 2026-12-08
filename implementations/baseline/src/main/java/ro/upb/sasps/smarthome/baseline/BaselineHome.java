@@ -38,7 +38,11 @@ import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
 
 /** Direct centralized control; correctness is not intentionally weakened. */
 public final class BaselineHome implements SmartHome {
-  private static final String LIVING_THERMOSTAT = "living-thermostat";
+  private static final String LIVING_LIGHT_ID = "living-light";
+  private static final String LIVING_THERMOSTAT_ID = "living-thermostat";
+  private static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
+  private static final String LIVING_MOTION_SENSOR_ID = "living-motion";
+  private static final String LIVING_TEMPERATURE_SENSOR_ID = "living-temperature";
 
   private final Map<String, VendorALight> lights = new LinkedHashMap<>();
 
@@ -55,11 +59,11 @@ public final class BaselineHome implements SmartHome {
   private TemperatureMode temperatureMode = TemperatureMode.COMFORT;
 
   public BaselineHome() {
-    lights.put("living-light", new VendorALight("living-light"));
-    vendorAThermostats.put(LIVING_THERMOSTAT, new VendorAThermostat(LIVING_THERMOSTAT));
-    vendorBThermostats.put("bedroom-thermostat", new VendorBThermostat("bedroom-thermostat"));
-    motionSensorLights.put("living-motion", "living-light");
-    motionReadings.put("living-motion", false);
+    lights.put(LIVING_LIGHT_ID, new VendorALight(LIVING_LIGHT_ID));
+    vendorAThermostats.put(LIVING_THERMOSTAT_ID, new VendorAThermostat(LIVING_THERMOSTAT_ID));
+    vendorBThermostats.put(BEDROOM_THERMOSTAT_ID, new VendorBThermostat(BEDROOM_THERMOSTAT_ID));
+    motionSensorLights.put(LIVING_MOTION_SENSOR_ID, LIVING_LIGHT_ID);
+    motionReadings.put(LIVING_MOTION_SENSOR_ID, false);
   }
 
   @Override
@@ -82,7 +86,7 @@ public final class BaselineHome implements SmartHome {
 
   @Override
   public TemperatureResult reportTemperature(TemperatureReading reading) {
-    if (!"living-temperature".equals(reading.sensorId())) {
+    if (!LIVING_TEMPERATURE_SENSOR_ID.equals(reading.sensorId())) {
       return new TemperatureResult(CommandResult.unknownDevice(reading.sensorId()), 0);
     }
     return switch (temperatureMode) {
@@ -96,7 +100,7 @@ public final class BaselineHome implements SmartHome {
     if (temperature >= threshold) {
       return TemperatureResult.success(0);
     }
-    apply(new SetTargetTemperature(LIVING_THERMOSTAT, target));
+    apply(new SetTargetTemperature(LIVING_THERMOSTAT_ID, target));
     return TemperatureResult.success(1);
   }
 

@@ -23,9 +23,72 @@ paths:
   /api/v1/scenes/execute:
     $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1scenes~1execute'
   /api/v1/automation/temperature-mode:
-    $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1automation~1temperature-mode'
+    post:
+      operationId: setTemperatureMode
+      description: >-
+        Select the session mode for subsequent readings.
+        Each home starts in comfort. Selecting a mode does not change the
+        thermostat target.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode]
+              properties:
+                mode: {type: string, enum: [comfort, eco]}
+            example: {mode: eco}
+      responses:
+        '200':
+          description: Active mode after selection.
+          content:
+            application/json:
+              schema: {$ref: '../server/src/main/resources/static/openapi.yaml#/components/schemas/TemperatureModeResponse'}
+              example: {ok: true, mode: eco}
+        '400': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '415': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '500': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
   /api/v1/sensors/temperature:
-    $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1sensors~1temperature'
+    post:
+      operationId: reportTemperature
+      description: >-
+        Every accepted living-temperature reading applies the
+        active policy to living-thermostat. Comfort sets 22°C below 21°C. Eco
+        sets 18°C below 17°C. At or above the mode threshold, the target is
+        retained. A repeated reading still applies the policy. Each reading and its effects are handled under the session lock.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sensorId, temperature]
+              properties:
+                sensorId: {$ref: '../server/src/main/resources/static/openapi.yaml#/components/schemas/DeviceId'}
+                temperature: {$ref: '../server/src/main/resources/static/openapi.yaml#/components/schemas/Temperature'}
+            example: {sensorId: living-temperature, temperature: 16.0}
+      responses:
+        '200':
+          description: Temperature reading accepted and policy applied.
+          content:
+            application/json:
+              schema: {$ref: '../server/src/main/resources/static/openapi.yaml#/components/schemas/TemperatureReadingResponse'}
+              example:
+                ok: true
+                executedCommands: 1
+                snapshot:
+                  devices:
+                    - {id: bedroom-thermostat, kind: thermostat, targetTemperature: 20.0}
+                    - {id: living-light, kind: light, power: false}
+                    - {id: living-thermostat, kind: thermostat, targetTemperature: 18.0}
+        '400': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '404': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '415': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '422': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
+        '500': {$ref: '../server/src/main/resources/static/openapi.yaml#/components/responses/Error'}
   /api/v1/household/members:
     $ref: '../server/src/main/resources/static/openapi.yaml#/paths/~1api~1v1~1household~1members'
   /api/v1/household/members/{name}:

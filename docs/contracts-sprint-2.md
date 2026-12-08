@@ -10,7 +10,7 @@ Baseline și Patterns acceptă aceleași cereri și întorc aceleași răspunsur
 | Citiri de temperatură și moduri Confort/Eco | Implementat în S2-05 | [Automatizarea temperaturii](#automatizarea-temperaturii) |
 | Membrii casei și permisiuni pe roluri | Implementat în S2-10 | [Membrii casei](#membrii-casei) |
 
-[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) referențiază aceleași operații. [Cererile REST de bază](http/smart-home.http) și [cererile pentru S2-03, S2-05 și S2-10](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
+[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) descrie aceleași operații și include direct exemplele de payload pentru automatizarea temperaturii. [Cererile REST de bază](http/smart-home.http) și [cererile pentru S2-03, S2-05 și S2-10](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
 
 ## Vendor B
 
