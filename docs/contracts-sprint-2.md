@@ -7,10 +7,10 @@ Baseline și Patterns acceptă aceleași cereri și întorc aceleași răspunsur
 | Termostat Vendor B | Implementat în PR #27 | [Contract v1](contracts-v1.md#inventarul-inițial-și-homesnapshot) |
 | Citiri de mișcare | Implementat în PR #25 | [Contract v1](contracts-v1.md#citire-de-mișcare) |
 | Scene imbricate | Implementat în S2-03 | [Scene imbricate](#scene-imbricate) |
-| Citiri de temperatură și moduri Confort/Eco | Contract pentru implementarea S2-05 | [Automatizarea temperaturii](#automatizarea-temperaturii) |
+| Citiri de temperatură și moduri Confort/Eco | Implementat în S2-05 | [Automatizarea temperaturii](#automatizarea-temperaturii) |
 | Membrii casei și permisiuni pe roluri | Implementat în S2-10 | [Membrii casei](#membrii-casei) |
 
-[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) include și operațiile din S2-05. [Cererile pentru API-ul disponibil](http/smart-home.http) și [cererile pentru S2-03 și S2-05](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
+[`/openapi.yaml`](../server/src/main/resources/static/openapi.yaml) descrie API-ul disponibil, inclusiv scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [OpenAPI pentru Sprintul 2](openapi-sprint-2.yaml) descrie aceleași operații și include direct exemplele de payload pentru automatizarea temperaturii. [Cererile REST de bază](http/smart-home.http) și [cererile pentru S2-03, S2-05 și S2-10](http/smart-home-sprint-2.http) se folosesc cu aceleași date pentru ambele variante.
 
 ## Vendor B
 
@@ -84,7 +84,7 @@ Codul, statusul și localizarea sunt contractuale. Mesajele sunt informative.
 
 Modul inițial este `comfort`. Selectarea unui mod se păstrează în sesiunea casei până la următoarea selecție sau până la restart. Selectarea nu schimbă temperatura țintă. La pornire, ambele termostate au ținta de 20,0°C, iar `living-temperature` nu are o citire anterioară. Senzorul este adresabil prin endpointul de citire și nu apare în `devices`.
 
-Fiecare citire acceptată, inclusiv cea repetată, aplică politica modului activ pentru `living-thermostat`. Citirile sunt numere JSON finite, în Celsius, între 5,0 și 35,0 inclusiv, în pași de 0,1°C. Valorile nu se rotunjesc la intrare.
+Fiecare citire acceptată, inclusiv cea repetată, aplică politica modului activ pentru `living-thermostat`. Citirile și comenzile folosesc aceleași limite: numere JSON finite, în Celsius, între 5,0 și 35,0 inclusiv, în pași de 0,1°C. API-ul validează valoarea zecimală exactă înainte de conversia la `double`.
 
 | Mod | Citire sub prag | Citire egală cu pragul sau mai mare |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Aceeași citire în `comfort` întoarce 200 și ținta de 22,0°C. O citire de 1
 | --- | --- | --- |
 | 400 | `INVALID_REQUEST` | Mod necunoscut, câmp lipsă, nul sau suplimentar, tip greșit, JSON sau ID invalid |
 | 404 | `UNKNOWN_DEVICE` | ID de senzor valid sintactic, dar necunoscut |
-| 422 | `INVALID_TEMPERATURE` | Număr în afara intervalului, nefinit după conversie sau cu precizie mai mare de o zecimală |
+| 422 | `INVALID_TEMPERATURE` | Număr în afara intervalului sau cu precizie mai mare de o zecimală |
 
 Se validează JSON-ul, câmpurile și tipurile, apoi valoarea temperaturii și existența senzorului. De exemplu, `{"sensorId":"living-temperature","temperature":"16.0"}` întoarce 400 `INVALID_REQUEST`. O cerere respinsă păstrează modul și starea casei. Toate cererile POST folosesc `Content-Type: application/json`, conform contractului v1.
 

@@ -22,12 +22,21 @@ import ro.upb.sasps.smarthome.contracts.SceneResult;
 import ro.upb.sasps.smarthome.contracts.SetLightPower;
 import ro.upb.sasps.smarthome.contracts.SetTargetTemperature;
 import ro.upb.sasps.smarthome.contracts.SmartHome;
+import ro.upb.sasps.smarthome.contracts.TemperatureMode;
+import ro.upb.sasps.smarthome.contracts.TemperatureReading;
+import ro.upb.sasps.smarthome.contracts.TemperatureResult;
 import ro.upb.sasps.smarthome.contracts.ThermostatSnapshot;
 import ro.upb.sasps.smarthome.simulators.VendorALight;
 import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
 import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
 
 public final class PatternsHome implements SmartHome {
+  private static final String LIVING_LIGHT_ID = "living-light";
+  private static final String LIVING_THERMOSTAT_ID = "living-thermostat";
+  private static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
+  private static final String LIVING_MOTION_SENSOR_ID = "living-motion";
+  private static final String LIVING_TEMPERATURE_SENSOR_ID = "living-temperature";
+
   private final Map<String, Light> lights = new LinkedHashMap<>();
 
   private final Map<String, Thermostat> thermostats = new LinkedHashMap<>();
@@ -36,18 +45,24 @@ public final class PatternsHome implements SmartHome {
 
   private final Household household = new Household();
 
+  private final TemperatureSensor temperatureSensor =
+      new TemperatureSensor(LIVING_TEMPERATURE_SENSOR_ID);
+  private final TemperatureAutomation temperatureAutomation;
+
   public PatternsHome() {
-    Light light = new VendorALightAdapter(new VendorALight("living-light"));
-    lights.put(light.id(), light);
+    Light light = new VendorALightAdapter(new VendorALight(LIVING_LIGHT_ID));
+    lights.put(LIVING_LIGHT_ID, light);
+    Thermostat livingThermostat =
+        new VendorAThermostatAdapter(new VendorAThermostat(LIVING_THERMOSTAT_ID));
+    thermostats.put(LIVING_THERMOSTAT_ID, livingThermostat);
     thermostats.put(
-        "living-thermostat",
-        new VendorAThermostatAdapter(new VendorAThermostat("living-thermostat")));
-    thermostats.put(
-        "bedroom-thermostat",
-        new VendorBThermostatAdapter(new VendorBThermostat("bedroom-thermostat")));
-    MotionSensor sensor = new MotionSensor("living-motion");
+        BEDROOM_THERMOSTAT_ID,
+        new VendorBThermostatAdapter(new VendorBThermostat(BEDROOM_THERMOSTAT_ID)));
+    MotionSensor sensor = new MotionSensor(LIVING_MOTION_SENSOR_ID);
     sensor.subscribe(new MotionLightAutomation(light));
-    motionSensors.put(sensor.id(), sensor);
+    motionSensors.put(LIVING_MOTION_SENSOR_ID, sensor);
+    temperatureAutomation = new TemperatureAutomation(livingThermostat);
+    temperatureSensor.subscribe(temperatureAutomation);
   }
 
   @Override
@@ -58,6 +73,19 @@ public final class PatternsHome implements SmartHome {
     }
     sensor.report(motion);
     return CommandResult.success();
+  }
+
+  @Override
+  public void selectTemperatureMode(TemperatureMode mode) {
+    temperatureAutomation.selectMode(mode);
+  }
+
+  @Override
+  public TemperatureResult reportTemperature(TemperatureReading reading) {
+    if (!temperatureSensor.id().equals(reading.sensorId())) {
+      return TemperatureResult.failure(CommandResult.unknownDevice(reading.sensorId()));
+    }
+    return TemperatureResult.success(temperatureSensor.report(reading.temperature()));
   }
 
   @Override

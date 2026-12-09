@@ -1,6 +1,7 @@
 package ro.upb.sasps.smarthome.server;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +21,8 @@ import ro.upb.sasps.smarthome.contracts.SceneReference;
 import ro.upb.sasps.smarthome.contracts.SceneRequest;
 import ro.upb.sasps.smarthome.contracts.SetLightPower;
 import ro.upb.sasps.smarthome.contracts.SetTargetTemperature;
+import ro.upb.sasps.smarthome.contracts.TemperatureMode;
+import ro.upb.sasps.smarthome.contracts.TemperatureReading;
 
 /** HTTP shape/type validation only; no inventory lookup or scene execution. */
 @Component
@@ -47,30 +50,59 @@ public final class RequestMapper {
       }
       return new SetLightPower(id, node.get("power").booleanValue());
     }
-    JsonNode value = node.get("temperature");
-    if (!value.isNumber()) {
-      throw new ApiException(ErrorCode.INVALID_REQUEST, "temperature must be a number");
-    }
-    try {
-      return new SetTargetTemperature(id, value.doubleValue());
-    } catch (IllegalArgumentException exception) {
-      throw new ApiException(ErrorCode.INVALID_TEMPERATURE, exception.getMessage());
-    }
+    return new SetTargetTemperature(id, temperature(node));
   }
 
   public MotionReading motionReading(JsonNode node) {
     requireObject(node);
     exactFields(node, Set.of("sensorId", "motion"));
-    String id = text(node, "sensorId");
-    try {
-      ContractChecks.requireDeviceId(id);
-    } catch (IllegalArgumentException exception) {
-      throw new ApiException(ErrorCode.INVALID_REQUEST, exception.getMessage());
-    }
+    String id = sensorId(node);
     if (!node.get("motion").isBoolean()) {
       throw new ApiException(ErrorCode.INVALID_REQUEST, "motion must be a boolean");
     }
     return new MotionReading(id, node.get("motion").booleanValue());
+  }
+
+  public TemperatureMode temperatureMode(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("mode"));
+    String mode = text(node, "mode");
+    for (TemperatureMode value : TemperatureMode.values()) {
+      if (value.name().toLowerCase(Locale.ROOT).equals(mode)) {
+        return value;
+      }
+    }
+    throw new ApiException(ErrorCode.INVALID_REQUEST, "mode must be comfort or eco");
+  }
+
+  public TemperatureReading temperatureReading(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("sensorId", "temperature"));
+    return new TemperatureReading(sensorId(node), temperature(node));
+  }
+
+  private static String sensorId(JsonNode node) {
+    String id = text(node, "sensorId");
+    try {
+      ContractChecks.requireSensorId(id);
+      return id;
+    } catch (IllegalArgumentException exception) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, exception.getMessage());
+    }
+  }
+
+  private static double temperature(JsonNode node) {
+    JsonNode value = node.get("temperature");
+    if (!value.isNumber()) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, "temperature must be a number");
+    }
+    try {
+      BigDecimal decimal = value.decimalValue();
+      ContractChecks.requireTemperature(decimal);
+      return decimal.doubleValue();
+    } catch (IllegalArgumentException exception) {
+      throw new ApiException(ErrorCode.INVALID_TEMPERATURE, exception.getMessage());
+    }
   }
 
   public SceneRequest scene(JsonNode node) {

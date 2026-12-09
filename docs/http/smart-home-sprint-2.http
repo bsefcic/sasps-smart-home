@@ -1,7 +1,6 @@
 # Cazuri de acceptare pentru S2-03, S2-05 și S2-10.
-# Scenele imbricate (S2-03) sunt implementate; cererile de temperatură (S2-05) se rulează după implementarea lor.
 # Folosește aceleași date în ambele variante.
-# Pornește cu sesiuni curate pentru secvența Confort/Eco.
+# Pornește cu sesiuni curate pentru secvențele Confort/Eco și de gestionare a membrilor.
 # Schimbă baseUrl la http://127.0.0.1:8081 pentru baseline.
 @baseUrl = http://127.0.0.1:8080
 
@@ -145,6 +144,12 @@ POST {{baseUrl}}/api/v1/sensors/temperature
 Content-Type: application/json
 
 {"sensorId":"living-temperature","temperature":17.0}
+
+### Aceeași citire repetată în Eco — 200, o comandă, living-thermostat rămâne la 18.0
+POST {{baseUrl}}/api/v1/sensors/temperature
+Content-Type: application/json
+
+{"sensorId":"living-temperature","temperature":16.0}
 
 ### Tip de temperatură invalid — 400 INVALID_REQUEST
 POST {{baseUrl}}/api/v1/sensors/temperature

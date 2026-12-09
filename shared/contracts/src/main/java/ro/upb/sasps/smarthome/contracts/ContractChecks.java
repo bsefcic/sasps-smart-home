@@ -14,10 +14,19 @@ public final class ContractChecks {
   public static final int MAX_SCENE_DEPTH = 5;
   public static final int MAX_SCENE_NAME_LENGTH = 64;
 
+  private static final BigDecimal MIN_EXACT_TEMPERATURE = BigDecimal.valueOf(MIN_TEMPERATURE);
+  private static final BigDecimal MAX_EXACT_TEMPERATURE = BigDecimal.valueOf(MAX_TEMPERATURE);
+  private static final String INVALID_TEMPERATURE =
+      "temperature must be 5–35 Celsius in steps of 0.1";
+
   private ContractChecks() {}
 
   public static void requireDeviceId(String id) {
     requireId(id, "deviceId");
+  }
+
+  public static void requireSensorId(String id) {
+    requireId(id, "sensorId");
   }
 
   public static void requireSceneId(String id) {
@@ -56,8 +65,21 @@ public final class ContractChecks {
     if (!Double.isFinite(value)
         || value < MIN_TEMPERATURE
         || value > MAX_TEMPERATURE
-        || BigDecimal.valueOf(value).stripTrailingZeros().scale() > 1) {
-      throw new IllegalArgumentException("temperature must be 5–35 Celsius in steps of 0.1");
+        || exceedsTemperaturePrecision(BigDecimal.valueOf(value))) {
+      throw new IllegalArgumentException(INVALID_TEMPERATURE);
     }
+  }
+
+  /** Validates a decimal input before it is converted to the Java device API's double. */
+  public static void requireTemperature(BigDecimal value) {
+    if (value.compareTo(MIN_EXACT_TEMPERATURE) < 0
+        || value.compareTo(MAX_EXACT_TEMPERATURE) > 0
+        || exceedsTemperaturePrecision(value)) {
+      throw new IllegalArgumentException(INVALID_TEMPERATURE);
+    }
+  }
+
+  private static boolean exceedsTemperaturePrecision(BigDecimal value) {
+    return value.stripTrailingZeros().scale() > 1;
   }
 }

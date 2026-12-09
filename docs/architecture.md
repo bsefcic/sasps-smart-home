@@ -20,16 +20,16 @@ Scopul SASPS este să comparăm costul și beneficiile acestor alegeri: cât cod
 | Dispozitive | Bec și termostat Vendor A, 20.0°C inițial | Bec și termostat Vendor A; temperatură în Celsius | Al doilea producător în S2 |
 | Comenzi | Controlul becului și termostatului în ambele engines | Control identic pentru ambele dispozitive | Extensii rezervate evaluării |
 | Scenarii | Scenarii plate și imbricate (S2-03), prevalidate integral, executate în ordine | Listă plată de 1–50 comenzi, validată integral înainte de execuție | — |
-| Patterns | Command și Adapter pentru bec și termostat; SceneCommand (Composite) pentru scenarii plate și imbricate | Command, Adapter și compunere prin SceneCommand | Observer și Strategy în S2 |
+| Patterns | Command și Adapter pentru dispozitive, Composite pentru scene, Observer pentru senzori, Strategy pentru Confort/Eco și Proxy pentru membri | Command, Adapter și compunere prin SceneCommand | Extensii rezervate evaluării |
 | Evaluare | Teste comune core și HTTP; CI | Contor LOC, măsurători inițiale și demo | Pilot AI în S2, evaluare finală în S3 |
 
 **Controlul manual al termostatului este implementat (S1-04).** Baseline folosește direct VendorAThermostat, iar patterns folosește SetTargetTemperatureCommand și VendorAThermostatAdapter. Scenariile sunt implementate (S1-05): baseline validează integral și apoi execută prin buclă; patterns validează și construiește comenzile înainte de delegarea către SceneCommand. Scenele imbricate sunt implementate (S2-03): baseline expandează recursiv definițiile într-o listă plată, o validează și apoi o execută; patterns construiește prin `SceneCompiler` un arbore de `SceneCommand`, cu un nod pentru fiecare referință. Diagramele marcate „țintă S1” descriu implementarea de realizat, nu cod deja livrat.
 
-Planul S2 este direcția de extindere din [scope](scope.md). API-urile noi pentru senzori, automatizări și nesting se fixează la planificarea S2. Nu le inventăm în stories S1. Acestea sunt decizii ale echipei, nu cerințe suplimentare atribuite profesorului.
+[Contractul REST pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate, automatizarea temperaturii și gestionarea membrilor casei. [Scope-ul proiectului](scope.md) prezintă planul pe sprinturi.
 
 ## 3. Imagine de ansamblu la rulare
 
-**Stadiu: funcționează acum pentru bec.** Același JAR se pornește în două procese numai când vrem să comparăm variantele:
+Același JAR se pornește în două procese când vrem să comparăm variantele:
 
 ```mermaid
 flowchart TD
@@ -169,9 +169,9 @@ Diagrama omite intenționat executeScene și snapshots pentru a arăta doar rela
 | Command | SetLightPowerCommand există; SetTargetTemperatureCommand în #5 | O acțiune devine obiect executabil, utilizabil și de scenarii | Ramificație pe tipul cererii și apel direct |
 | Adapter | VendorALightAdapter și VendorAThermostatAdapter există; termostatul se conectează la engine în #5 | Ascunde enum-ul pentru bec și unitățile de temperatură ale producătorului | Conversii și apeluri vendor în controlul direct |
 | Composite | SceneCommand cu o listă de Command: frunze sau alte SceneCommand (S2-03) | Execută o scenă și subscenele ei prin aceeași operație execute | Expandare recursivă într-o listă plată, apoi buclă după prevalidare |
-| Observer | Evenimente de senzori și consumatori, plan S2 | Senzorul poate notifica automatizări fără să le cunoască pe fiecare | Actualizare și invocare centralizată |
+| Observer | Senzorii de mișcare (S2-04) și temperatură (S2-05) folosesc același mecanism de abonare | Senzorul notifică automatizarea la o citire relevantă | Actualizare și invocare centralizată |
 | Proxy | HouseholdProxy pentru membrii casei (S2-10) | Verifică rolul membrului din cerere înaintea oricărei operații pe listă, fără ca baza de membri să știe de permisiuni | Verificarea rolului la începutul fiecărei metode din Household |
-| Strategy | Două politici de temperatură, plan S2 | Alegerea algoritmului fără a rescrie executorul de automatizări | Alegerea politicii prin ramificații |
+| Strategy | `TemperatureAutomation` apelează politica Confort sau Eco selectată (S2-05) | Politica decide ținta, iar automatizarea execută comanda existentă | Alegerea politicii prin ramificare și aplicarea prin logica de control direct |
 
 În S1, SceneCommand avea numai comenzi-frunză. În S2-03, `SceneCompiler` rezolvă referințele locale în ordinea de execuție, verifică ciclurile pe traseul activ, adâncimea și numărul de comenzi expandate, apoi accesibilitatea definițiilor și inventarul. O subscenă refolosită se compilează din nou la fiecare referință, pentru că adâncimea și calea erorii depind de poziție. Serverul validează doar forma JSON; un element invalid ajunge în engine ca `InvalidSceneEntry`, ca eroarea lui să fie raportată în ordinea de execuție, cu `commandPath`.
 

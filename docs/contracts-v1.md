@@ -1,6 +1,6 @@
 # Contract REST v1 — funcționalități disponibile
 
-Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile disponibile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) precizează și comportamentul care va fi implementat în S2-03 și S2-05.
+Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate și automatizarea temperaturii.
 
 ## Cum pornim serverele
 
@@ -22,8 +22,11 @@ Primul server folosește patterns pe 127.0.0.1:8080; al doilea baseline pe 127.0
 | POST /api/v1/commands | Command | 200, ExecutionResponse |
 | POST /api/v1/scenes/execute | SceneRequest | 200, ExecutionResponse |
 | POST /api/v1/sensors/motion | MotionReading | 200, ExecutionResponse |
+| POST /api/v1/automation/temperature-mode | [Selecție Confort/Eco](contracts-sprint-2.md#automatizarea-temperaturii) | 200, TemperatureModeResponse |
+| POST /api/v1/sensors/temperature | [Citire de temperatură](contracts-sprint-2.md#automatizarea-temperaturii) | 200, ExecutionResponse (0–1 comenzi executate) |
 
 POST folosește Content-Type: application/json. OpenAPI este versionat în `server/src/main/resources/static/openapi.yaml` și servit la `/openapi.yaml`.
+Contractul Sprintului 2 descrie și [scenariile imbricate](contracts-sprint-2.md#scene-imbricate) și [endpointurile pentru membrii casei](contracts-sprint-2.md#membrii-casei).
 
 ### Comenzi — exact aceste câmpuri
 
@@ -116,7 +119,7 @@ La o comandă din scenariu adăugăm `commandIndex` zero-based în error (a doua
 | 400 | INVALID_SCENE | nume blank/prea lung, commands nu este array sau are 0/>50 elemente |
 | 404 | UNKNOWN_DEVICE | ID valid sintactic, inexistent în inventar |
 | 404 | NOT_FOUND | endpoint inexistent |
-| 422 | INVALID_TEMPERATURE | număr în afara intervalului, nefinit după conversie sau precizie peste o zecimală |
+| 422 | INVALID_TEMPERATURE | număr în afara intervalului sau cu precizie peste o zecimală |
 | 422 | INCOMPATIBLE_DEVICE | set-target-temperature către bec sau set-light-power către termostat |
 | 405 | INVALID_REQUEST | metodă HTTP nepermisă |
 | 415 | INVALID_REQUEST | Content-Type neacceptat |

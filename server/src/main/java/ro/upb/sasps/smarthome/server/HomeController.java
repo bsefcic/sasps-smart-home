@@ -40,6 +40,16 @@ public final class HomeController {
     return session.reportMotion(mapper.motionReading(body));
   }
 
+  @PostMapping(value = "/automation/temperature-mode", consumes = "application/json")
+  public TemperatureModeResponse selectTemperatureMode(@RequestBody JsonNode body) {
+    return session.selectTemperatureMode(mapper.temperatureMode(body));
+  }
+
+  @PostMapping(value = "/sensors/temperature", consumes = "application/json")
+  public ExecutionResponse reportTemperature(@RequestBody JsonNode body) {
+    return session.reportTemperature(mapper.temperatureReading(body));
+  }
+
   @PostMapping(value = "/scenes/execute", consumes = "application/json")
   public ExecutionResponse executeScene(@RequestBody JsonNode body) {
     if (mapper.isNestedScene(body)) {

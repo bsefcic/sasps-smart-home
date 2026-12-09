@@ -1,8 +1,8 @@
-# Verificări S1 — echivalență și separare arhitecturală
+# Verificări — echivalență și separare arhitecturală
 
 Acest document corespunde taskului [S1-10 din ClickUp](https://app.clickup.com/t/1500510000000520/1ampjurnxmg),
 numit „Revizuirea suitei comune și protejarea separării engines” în secțiunea 07 din
-[ghidul local S1](tasks-sprint-1.md). Specificația rămâne [contractul v1](contracts-v1.md).
+[ghidul local S1](tasks-sprint-1.md). Suita acoperă [contractul v1](contracts-v1.md) și extensiile din [Sprintul 2](contracts-sprint-2.md).
 
 ## Cum se rulează
 
@@ -36,7 +36,7 @@ Nu există suite funcționale divergente pentru cele două engines.
 | Bec on/off și stare păstrată între apeluri | `SetLightPower` | `appliesPowerCommands` | `executesReferenceFixtures`, `executesMixedScenesInOrderAndReturnsFinalSnapshot` |
 | Temperatură 5/35°C, pas 0.1 și repetarea aceleiași valori | `acceptsExactTemperatureBoundsAndTenths` | `controlsTemperatureAndPreservesSnapshots` | `temperaturePersistsAcrossRequests` |
 | Temperatură în afara intervalului și precizie invalidă | `rejectsInvalidTemperature` | `rejectsWrongTypesAndUnknownThermostats` | `invalidTemperatureIs422`: 422, fără modificări |
-| NaN și ±Infinity | `rejectsInvalidTemperature`: `IllegalArgumentException` | `rejectsWrongTypesAndUnknownThermostats`: respingere la construirea comenzii | `rejectsNonJsonNumbersAndNumericStrings`: tokeni JSON nevalizi sau string-uri → 400; `invalidTemperatureIs422`: ±1e309 → 422 după conversia numerică, fără modificări |
+| NaN, ±Infinity și numere JSON în afara intervalului | `rejectsInvalidTemperature`: `IllegalArgumentException` | `rejectsWrongTypesAndUnknownThermostats`: respingere la construirea comenzii | `rejectsNonJsonNumbersAndNumericStrings`: tokeni JSON nevalizi sau string-uri → 400; `invalidTemperatureIs422`: ±1e309 → 422, fără modificări |
 | ID invalid, null, spații și limita 64/65 | `rejectsInvalidIds`, `deviceIdsHaveA64CharacterLimit`, pentru ambele comenzi | Validarea are loc în constructor, înaintea engine-ului | Shape-ul JSON este verificat de `rejectsMalformedOrWrongShapeWithoutMutating`; limitele exhaustive ale ID-ului sunt testate la nivel de contract |
 | Dispozitiv necunoscut și ambele incompatibilități | Rezultate comune `CommandResult` | `rejectsUnknownDeviceWithoutSideEffects`, `rejectsWrongTypesAndUnknownThermostats` | `rejectsReferenceFixturesWithoutChangingState`, `inventoryErrorsDoNotMutateState` |
 | Scene mixte, ordine, ultima setare câștigă | `SceneRequest` | `executesMixedScenesInOrder` | `executesMixedScenesInOrderAndReturnsFinalSnapshot` |
@@ -47,6 +47,7 @@ Nu există suite funcționale divergente pentru cele două engines.
 | Liste copiate defensiv și nemodificabile | `snapshotsDefensivelyCopyTheirDeviceList`, `scenesDefensivelyCopyAndHaveFixedBounds` | `protectsSnapshotsAndInstances`, `controlsTemperatureAndPreservesSnapshots`: snapshot vechi stabil și case independente | HTTP verifică snapshot-ul rezultat și starea ulterioară; imutabilitatea obiectelor Java este verificată în contracte/core |
 | Scene imbricate: ordine în adâncime, reutilizare, număr de comenzi executate, limitele 5/50 acceptate | `NestedSceneContractTest` | `NestedSceneAcceptanceTest`: `executesTheContractExample`, `executesDepthFirstInDefinedOrder`, `acceptsTheLimits` | `executesNestedScenesAndCountsEveryExpandedCommand` |
 | Scene imbricate respinse: referință lipsă, cicluri directe/indirecte, adâncime 6, 51 de comenzi expandate, comandă invalidă sau dispozitiv invalid în subscenă, definiție inaccesibilă, ordinea etapelor de validare, fără efecte | `NestedSceneContractTest`: `commandPath`, `InvalidSceneEntry` | `rejectsInvalidScenesWithoutEffects`, cu rezultate așteptate explicite | `rejectsNestedScenesWithTheirCommandPathAndNoEffects`, `rejectsInvalidNestedStructureWithoutALocation`, `rejectsFiftyOneDefinitionsAndKeepsReferencesOutOfFlatScenes` |
+| Confort/Eco, mod pe sesiune, praguri, citiri repetate, control manual și cereri invalide fără efecte | `TemperatureReading`, `TemperatureResult` | `TemperatureAcceptanceTest` | `temperatureModesApplyDifferentTargetsAndLeaveOtherDevicesAlone`, `rejectsMalformedTemperatureRequestsAndKeepsTheActiveMode`, `rejectsOutOfRangeOrOverPreciseTemperatureReadings` |
 | Membrii casei: citire de către orice membru, gestionare și transfer de către proprietar, case fără stare comună | `HouseholdContractTest`: nume ASCII, litere mici, rezultate | `HouseholdAcceptanceTest`: `everyMemberReadsTheList`, `theOwnerManagesMembers`, `homesHaveSeparateMembers` | `HouseholdHttpContractTest`: `everyMemberReadsTheListAndOneMember`, `theOwnerManagesMembersAndTransfersOwnership` |
 | Membrii casei respinși: X-Member lipsă sau invalid, acces interzis, regulile proprietarului, membru existent sau necunoscut, fără efecte | `rejectsInvalidMemberNames` | `rejectsChangesWithoutEffects`, `rejectsInvalidNamesAtTheEngineBoundary` | `rejectedRequestsLeaveTheMembersUnchanged`, `allowsTheMemberHeaderAndMethodsForTheReactOrigin` |
 | Acces concurent și snapshot aferent propriei comenzi | — | Engines sunt folosite serial | `serializesConcurrentCommandsWithTheirOwnResultSnapshot`: lock-ul comun din server |
@@ -54,8 +55,8 @@ Nu există suite funcționale divergente pentru cele două engines.
 Clasele de contract sunt în `shared/contracts/src/test/java`, cele core în
 `acceptance-tests/src/test/java`, iar cele HTTP în `server/src/test/java`.
 Testele unitare pentru simulator, Adapter, Command, SceneCommand, SceneCompiler și Household/Proxy
-rămân în modulele lor. Matricea de mai sus descrie verificările comune ale contractului S1, ale scenelor imbricate din S2-03 și ale membrilor casei din S2-10;
-nu pretinde că orice regulă este repetată la toate nivelurile.
+rămân în modulele lor. Matricea descrie verificările comune pentru contractul S1,
+scenele imbricate (S2-03), automatizarea temperaturii (S2-05) și membrii casei (S2-10).
 
 ## Guard pentru dependențe directe
 
