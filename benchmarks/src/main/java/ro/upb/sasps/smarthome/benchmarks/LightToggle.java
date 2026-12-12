@@ -39,6 +39,7 @@ public final class LightToggle implements Workload {
   @Override
   public void verifyFinal(String engine, SmartHome home) {
     HomeChecks.requireLight(engine, "final state", home, false);
-    HomeChecks.requireTemperature(engine, "final state", home, HomeChecks.INITIAL_TEMPERATURE);
+    HomeChecks.requireTemperatureVendorA(
+        engine, "final state", home, HomeChecks.INITIAL_TEMPERATURE);
   }
 }

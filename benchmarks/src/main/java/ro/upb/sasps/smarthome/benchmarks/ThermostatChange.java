@@ -51,7 +51,7 @@ public final class ThermostatChange implements Workload {
 
   @Override
   public void verifyFinal(String engine, SmartHome home) {
-    HomeChecks.requireTemperature(engine, "final state", home, SECOND);
+    HomeChecks.requireTemperatureVendorA(engine, "final state", home, SECOND);
     HomeChecks.requireLight(engine, "final state", home, HomeChecks.INITIAL_LIGHT_POWER);
   }
 }
