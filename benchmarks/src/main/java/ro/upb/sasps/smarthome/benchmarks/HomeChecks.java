@@ -10,8 +10,9 @@ final class HomeChecks {
 
   static final String LIGHT_ID = "living-light";
   static final String THERMOSTAT_ID = "living-thermostat";
+  static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
 
-  /** Contract v1 initial state: light off, thermostat at 20.0 °C. */
+  /** Contract initial state: light off, both thermostats at 20.0 °C. */
   static final boolean INITIAL_LIGHT_POWER = false;
 
   static final double INITIAL_TEMPERATURE = 20.0;
@@ -22,7 +23,8 @@ final class HomeChecks {
 
   static void requireInitialState(String engine, SmartHome home) {
     requireLight(engine, "initial state", home, INITIAL_LIGHT_POWER);
-    requireTemperature(engine, "initial state", home, INITIAL_TEMPERATURE);
+    requireTemperature(engine, "initial state", home, THERMOSTAT_ID, INITIAL_TEMPERATURE);
+    requireTemperature(engine, "initial state", home, BEDROOM_THERMOSTAT_ID, INITIAL_TEMPERATURE);
   }
 
   static void requireLight(String engine, String when, SmartHome home, boolean expected) {
@@ -33,16 +35,23 @@ final class HomeChecks {
     }
   }
 
-  static void requireTemperature(String engine, String when, SmartHome home, double expected) {
+  /** Checks living-thermostat, the Vendor A thermostat used by the Sprint 1 workloads. */
+  static void requireTemperatureVendorA(
+      String engine, String when, SmartHome home, double expected) {
+    requireTemperature(engine, when, home, THERMOSTAT_ID, expected);
+  }
+
+  static void requireTemperature(
+      String engine, String when, SmartHome home, String thermostatId, double expected) {
     ThermostatSnapshot thermostat =
-        find(engine, when, home, ThermostatSnapshot.class, THERMOSTAT_ID);
+        find(engine, when, home, ThermostatSnapshot.class, thermostatId);
     if (Math.abs(thermostat.targetTemperature() - expected) > TOLERANCE) {
       throw new IllegalStateException(
           engine
               + " "
               + when
               + ": "
-              + THERMOSTAT_ID
+              + thermostatId
               + " target is "
               + thermostat.targetTemperature()
               + ", expected "

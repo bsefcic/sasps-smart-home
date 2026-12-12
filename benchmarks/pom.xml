@@ -37,6 +37,13 @@
   </dependencies>
   <build>
     <finalName>smart-home-benchmarks</finalName>
+    <!-- Filtering fills ${maven.version} in benchmarks-build.properties, read by Provenance. -->
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
     <plugins>
       <!-- Embeds the commit SHA and dirty flag at build time (JGit; no git executable needed). -->
       <plugin>

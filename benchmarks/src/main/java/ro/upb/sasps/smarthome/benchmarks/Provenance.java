@@ -7,18 +7,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
-/** Environment and source revision recorded next to every result. */
+/**
+ * Environment and source revision recorded next to every result. reproduceCommands are the commands
+ * that rebuild the measured code and repeat the run, from the repository root.
+ */
 public record Provenance(
     String commitSha,
     String commitShaSource,
     Boolean commitDirty,
     String timestampUtc,
     List<String> arguments,
+    List<String> reproduceCommands,
+    String mavenVersion,
     String javaVersion,
     String javaVendor,
     String javaVmName,
@@ -31,6 +37,11 @@ public record Provenance(
 
   /** Written into the JAR by git-commit-id-maven-plugin (see benchmarks/pom.xml). */
   static final String BUILD_INFO_RESOURCE = "/benchmarks-git.properties";
+
+  /** Maven version used for the build, written by resource filtering (see benchmarks/pom.xml). */
+  static final String MAVEN_INFO_RESOURCE = "/benchmarks-build.properties";
+
+  static final String JAR_COMMAND = "java -jar benchmarks/target/smart-home-benchmarks.jar";
 
   /** Commit the running code was built from, as embedded at build time. */
   record BuildInfo(String commitSha, boolean dirty) {}
@@ -64,6 +75,8 @@ public record Provenance(
         dirty,
         Instant.now().truncatedTo(ChronoUnit.MILLIS).toString(),
         List.copyOf(arguments),
+        reproduceCommands(sha, arguments),
+        readProperty(MAVEN_INFO_RESOURCE, "maven.version").orElse("unknown"),
         System.getProperty("java.version"),
         System.getProperty("java.vendor"),
         System.getProperty("java.vm.name"),
@@ -73,16 +86,36 @@ public record Provenance(
         Runtime.getRuntime().availableProcessors());
   }
 
+  /** Checkout (when the commit is known), build, then the same benchmark command. */
+  static List<String> reproduceCommands(String sha, List<String> arguments) {
+    List<String> commands = new ArrayList<>();
+    if (SHA.matcher(sha).matches()) {
+      commands.add("git checkout " + sha);
+    }
+    commands.add("./mvnw clean verify");
+    commands.add(
+        arguments.isEmpty() ? JAR_COMMAND : JAR_COMMAND + " " + String.join(" ", arguments));
+    return List.copyOf(commands);
+  }
+
   static Optional<BuildInfo> readBuildInfo() {
-    try (InputStream in = Provenance.class.getResourceAsStream(BUILD_INFO_RESOURCE)) {
+    Optional<String> dirty = readProperty(BUILD_INFO_RESOURCE, "git.dirty");
+    return readProperty(BUILD_INFO_RESOURCE, "git.commit.id")
+        .flatMap(Provenance::validSha)
+        .map(sha -> new BuildInfo(sha, dirty.map(Boolean::parseBoolean).orElse(false)));
+  }
+
+  private static Optional<String> readProperty(String resource, String key) {
+    try (InputStream in = Provenance.class.getResourceAsStream(resource)) {
       if (in == null) {
         return Optional.empty();
       }
       Properties properties = new Properties();
       properties.load(in);
-      return validSha(properties.getProperty("git.commit.id", ""))
-          .map(
-              sha -> new BuildInfo(sha, Boolean.parseBoolean(properties.getProperty("git.dirty"))));
+      String value = properties.getProperty(key);
+      return value == null || value.isBlank() || value.startsWith("${")
+          ? Optional.empty()
+          : Optional.of(value.trim());
     } catch (IOException | RuntimeException e) {
       return Optional.empty();
     }
