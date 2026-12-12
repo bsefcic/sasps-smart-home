@@ -1,0 +1,7 @@
+run_id,order,variant,tool,model,model_reported,pass_all,spotless_ok,existing_tests_ok,http_passed,http_total,engine_passed,engine_total,wall_clock_sec,time_to_first_edit_sec,llm_turns,tool_calls_total,read_search_calls,edit_write_calls,shell_calls,failed_tool_calls,input_tokens_uncached,input_tokens_cached,output_tokens,reasoning_tokens,total_tokens,files_added_count,files_modified_count,prod_lines_added,prod_lines_deleted,test_lines_added,core_home_lines_changed,new_command_class_added
+01-carbon-baseline,1,baseline,antigravity,Google Carbon,gemini-4-carbon-high,True,True,True,13,13,3,3,283.0,120.0,18,63,35,11,6,0,127183,1280764,27373,,1435320,1,9,71,32,245,65,False
+02-carbon-patterns,2,patterns,antigravity,Google Carbon,gemini-4-carbon-high,True,True,True,13,13,3,3,372.0,166.0,23,84,54,12,7,0,264100,1727011,30972,,2022083,3,9,73,25,296,45,True
+03-opus-patterns,3,patterns,antigravity,Claude Opus,claude-opus-5-5-high,False,False,True,13,13,3,3,211.0,56.0,19,28,5,10,11,0,144168,1462584,23500,,1630252,6,4,78,25,695,47,True
+04-opus-baseline,4,baseline,antigravity,Claude Opus,claude-opus-5-5-high,False,False,True,13,13,3,3,163.0,54.0,18,27,12,9,5,0,123536,1389031,17815,,1530382,3,5,68,27,362,67,False
+05-gpt62sol-baseline,5,baseline,codex,GPT 6.2 Sol,gpt-6.2-sol,True,True,True,13,13,3,3,282.28,66.52,23,22,5,6,11,0,56009,1279616,10738,2009,1346363,1,9,66,26,149,66,False
+06-gpt62sol-patterns,6,patterns,codex,GPT 6.2 Sol,gpt-6.2-sol,True,True,True,13,13,3,3,233.46,56.17,23,22,6,6,10,1,54970,1167744,7837,1384,1230551,2,9,70,19,168,47,True
