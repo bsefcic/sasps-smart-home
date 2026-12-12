@@ -63,6 +63,6 @@ public final class SceneToggle implements Workload {
   @Override
   public void verifyFinal(String engine, SmartHome home) {
     HomeChecks.requireLight(engine, "final state", home, false);
-    HomeChecks.requireTemperature(engine, "final state", home, LEAVE_TEMPERATURE);
+    HomeChecks.requireTemperatureVendorA(engine, "final state", home, LEAVE_TEMPERATURE);
   }
 }
