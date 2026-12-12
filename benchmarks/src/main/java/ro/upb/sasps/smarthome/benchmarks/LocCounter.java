@@ -31,6 +31,14 @@ public final class LocCounter {
           PATTERNS, "implementations/patterns/src/main/java/**/*.java",
           SHARED, "shared/*/src/main/java/**/*.java");
 
+  /** The categories in report order. */
+  static final List<String> CATEGORIES = List.of(BASELINE, PATTERNS, SHARED);
+
+  /** {@link #SOURCE_GLOBS} in report order, as git pathspecs. */
+  static List<String> sourcePathspecs() {
+    return CATEGORIES.stream().map(category -> ":(glob)" + SOURCE_GLOBS.get(category)).toList();
+  }
+
   public record CategoryCount(long files, long codeLines) {}
 
   /** categoryRoots lists the repository-relative source folders actually walked per category. */

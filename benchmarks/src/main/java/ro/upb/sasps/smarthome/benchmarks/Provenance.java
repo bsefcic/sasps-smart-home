@@ -58,14 +58,31 @@ public record Provenance(
   }
 
   /**
-   * For loc: HEAD of the checkout being counted, read from its .git directory. Recorded as unknown
-   * if it cannot be read; commitDirty is always null, since .git alone does not reveal it.
+   * For loc, complexity and diff: HEAD of the checkout being measured, read from its .git
+   * directory, and whether the measured source folders differ from it. Recorded as unknown if HEAD
+   * cannot be read.
    */
   public static Provenance forLoc(Path repositoryRoot, List<String> arguments) {
     Optional<String> head = readCommitSha(repositoryRoot);
     return head.isPresent()
-        ? of(head.get(), ".git", null, arguments)
+        ? of(head.get(), ".git", sourcesDirty(repositoryRoot), arguments)
         : of("unknown", "unavailable", null, arguments);
+  }
+
+  /**
+   * Whether the LOC source folders hold uncommitted changes (modified, staged, deleted or untracked
+   * .java files), which loc and complexity would count but HEAD does not contain. Changes elsewhere
+   * do not affect those numbers and are ignored. Null if git cannot be run.
+   */
+  static Boolean sourcesDirty(Path repositoryRoot) {
+    List<String> args =
+        new ArrayList<>(List.of("status", "--porcelain", "--untracked-files=all", "--"));
+    args.addAll(LocCounter.sourcePathspecs());
+    try {
+      return !new Git(repositoryRoot).output(args).isBlank();
+    } catch (IOException e) {
+      return null;
+    }
   }
 
   private static Provenance of(String sha, String source, Boolean dirty, List<String> arguments) {

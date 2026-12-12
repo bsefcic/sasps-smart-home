@@ -1,7 +1,6 @@
 package ro.upb.sasps.smarthome.benchmarks;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,8 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 import ro.upb.sasps.smarthome.benchmarks.ComplexityCounter.CategoryComplexity;
 import ro.upb.sasps.smarthome.benchmarks.ComplexityCounter.MethodComplexity;
 
@@ -89,16 +86,18 @@ public final class DiffCounter {
       List<FileChange> files) {}
 
   private final Path root;
+  private final Git git;
   private final ComplexityCounter complexityCounter = new ComplexityCounter();
 
   public DiffCounter(Path root) {
     this.root = root.toAbsolutePath().normalize();
+    this.git = new Git(this.root);
   }
 
   /** One commit against its first parent. Works for squash, regular and merge commits. */
   public DiffReport commit(String revision) throws IOException {
-    String sha = git("rev-parse", "--verify", revision + "^{commit}").strip();
-    String[] shaAndParents = git("rev-list", "--parents", "-n", "1", sha).strip().split(" ");
+    String sha = git.output("rev-parse", "--verify", revision + "^{commit}").strip();
+    String[] shaAndParents = git.output("rev-list", "--parents", "-n", "1", sha).strip().split(" ");
     if (shaAndParents.length < 2) {
       throw new IOException("Commit " + sha + " has no parent to compare with");
     }
@@ -107,7 +106,7 @@ public final class DiffCounter {
         shaAndParents.length == 2
             ? "parent of " + shortSha(sha)
             : "first parent of merge commit " + shortSha(sha);
-    String subject = git("log", "-1", "--format=%s", sha).strip();
+    String subject = git.output("log", "-1", "--format=%s", sha).strip();
     return measure(sha, subject, base, reason, sha);
   }
 
@@ -117,7 +116,7 @@ public final class DiffCounter {
   public DiffReport workingTree() throws IOException {
     String mainRef = null;
     for (String candidate : MAIN_REFS) {
-      if (gitSucceeds("rev-parse", "--verify", "--quiet", candidate + "^{commit}")) {
+      if (git.succeeds("rev-parse", "--verify", "--quiet", candidate + "^{commit}")) {
         mainRef = candidate;
         break;
       }
@@ -125,8 +124,8 @@ public final class DiffCounter {
     if (mainRef == null) {
       throw new IOException("Neither main nor origin/main exists; pass a commit to diff");
     }
-    String base = git("merge-base", "HEAD", mainRef).strip();
-    String head = git("rev-parse", "HEAD").strip();
+    String base = git.output("merge-base", "HEAD", mainRef).strip();
+    String head = git.output("rev-parse", "HEAD").strip();
     String reason = "merge-base of HEAD (" + shortSha(head) + ") and " + mainRef;
     return measure(WORKING_TREE, null, base, reason, null);
   }
@@ -160,24 +159,24 @@ public final class DiffCounter {
       throws IOException {
     boolean includeUntracked = targetRevision == null;
     List<String> revisions = includeUntracked ? List.of(base) : List.of(base, targetRevision);
-    List<String> pathspecs = pathspecs();
-    String nameStatus = git(diffArgs("--name-status", revisions, pathspecs));
-    String numstat = git(diffArgs("--numstat", revisions, pathspecs));
+    List<String> pathspecs = LocCounter.sourcePathspecs();
+    String nameStatus = git.output(diffArgs("--name-status", revisions, pathspecs));
+    String numstat = git.output(diffArgs("--numstat", revisions, pathspecs));
     Map<String, Long> untracked = new LinkedHashMap<>();
     List<String> commands = new ArrayList<>();
-    commands.add(command(diffArgs("--name-status", revisions, pathspecs)));
-    commands.add(command(diffArgs("--numstat", revisions, pathspecs)));
+    commands.add(Git.commandLine(diffArgs("--name-status", revisions, pathspecs)));
+    commands.add(Git.commandLine(diffArgs("--numstat", revisions, pathspecs)));
     if (includeUntracked) {
       List<String> lsFiles = new ArrayList<>(List.of("ls-files", "--others", "--exclude-standard"));
       lsFiles.add("-z");
       lsFiles.add("--");
       lsFiles.addAll(pathspecs);
-      for (String path : git(lsFiles).split("\0")) {
+      for (String path : git.output(lsFiles).split("\0")) {
         if (!path.isEmpty()) {
           untracked.put(path, countLines(Files.readString(root.resolve(path))));
         }
       }
-      commands.add(command(lsFiles));
+      commands.add(Git.commandLine(lsFiles));
     }
     List<FileChange> files = parse(nameStatus, numstat, untracked);
     Map<String, SourceMetrics> before = metrics(sourcesAt(base));
@@ -208,8 +207,7 @@ public final class DiffCounter {
    */
   Map<String, SourceMetrics> metrics(Map<String, String> sources) throws IOException {
     Map<String, SourceMetrics> metrics = new LinkedHashMap<>();
-    List<String> categories = List.of(LocCounter.BASELINE, LocCounter.PATTERNS, LocCounter.SHARED);
-    for (String category : categories) {
+    for (String category : LocCounter.CATEGORIES) {
       long lines = 0;
       List<MethodComplexity> methods = new ArrayList<>();
       for (Map.Entry<String, String> source : sources.entrySet()) {
@@ -226,7 +224,7 @@ public final class DiffCounter {
   /** The LOC source files of a commit, read from git without touching the working tree. */
   private Map<String, String> sourcesAt(String revision) throws IOException {
     List<String> paths = new ArrayList<>();
-    for (String path : git("ls-tree", "-r", "-z", "--name-only", revision).split("\0")) {
+    for (String path : git.output("ls-tree", "-r", "-z", "--name-only", revision).split("\0")) {
       if (isSource(path)) {
         paths.add(path);
       }
@@ -235,14 +233,10 @@ public final class DiffCounter {
     for (String path : paths) {
       requests.append(revision).append(':').append(path).append('\n');
     }
-    RawResult result =
-        runRaw(
-            List.of("cat-file", "--batch"), requests.toString().getBytes(StandardCharsets.UTF_8));
-    if (result.exitCode() != 0) {
-      throw new IOException("git cat-file --batch failed: " + result.stderr().strip());
-    }
     // Each answer is "<oid> blob <size>\n", the content, then "\n".
-    byte[] out = result.stdout();
+    byte[] out =
+        git.output(
+            List.of("cat-file", "--batch"), requests.toString().getBytes(StandardCharsets.UTF_8));
     Map<String, String> sources = new TreeMap<>();
     int position = 0;
     for (String path : paths) {
@@ -336,7 +330,7 @@ public final class DiffCounter {
 
   static Map<String, CategoryDiff> summarize(List<FileChange> files) {
     Map<String, CategoryDiff> categories = new LinkedHashMap<>();
-    for (String category : List.of(LocCounter.BASELINE, LocCounter.PATTERNS, LocCounter.SHARED)) {
+    for (String category : LocCounter.CATEGORIES) {
       categories.put(
           category,
           total(files.stream().filter(file -> file.category().equals(category)).toList()));
@@ -375,14 +369,10 @@ public final class DiffCounter {
 
   private static Map<String, String> globs() {
     Map<String, String> globs = new LinkedHashMap<>();
-    for (String category : List.of(LocCounter.BASELINE, LocCounter.PATTERNS, LocCounter.SHARED)) {
+    for (String category : LocCounter.CATEGORIES) {
       globs.put(category, LocCounter.SOURCE_GLOBS.get(category));
     }
     return globs;
-  }
-
-  private static List<String> pathspecs() {
-    return globs().values().stream().map(glob -> ":(glob)" + glob).toList();
   }
 
   private static List<String> diffArgs(
@@ -395,86 +385,7 @@ public final class DiffCounter {
     return args;
   }
 
-  private static String command(List<String> args) {
-    StringBuilder line = new StringBuilder("git -c core.quotepath=false");
-    for (String arg : args) {
-      line.append(' ').append(arg.contains("*") || arg.contains("(") ? "'" + arg + "'" : arg);
-    }
-    return line.toString();
-  }
-
   private static String shortSha(String sha) {
     return sha.substring(0, Math.min(7, sha.length()));
-  }
-
-  private String git(String... args) throws IOException {
-    return git(List.of(args));
-  }
-
-  private String git(List<String> args) throws IOException {
-    Result result = run(args);
-    if (result.exitCode() != 0) {
-      throw new IOException(
-          "git " + String.join(" ", args) + " failed: " + result.stderr().strip());
-    }
-    return result.stdout();
-  }
-
-  private boolean gitSucceeds(String... args) throws IOException {
-    return run(List.of(args)).exitCode() == 0;
-  }
-
-  private record Result(int exitCode, String stdout, String stderr) {}
-
-  private record RawResult(int exitCode, byte[] stdout, String stderr) {}
-
-  private Result run(List<String> args) throws IOException {
-    RawResult raw = runRaw(args, new byte[0]);
-    return new Result(
-        raw.exitCode(), new String(raw.stdout(), StandardCharsets.UTF_8), raw.stderr());
-  }
-
-  /** Runs git with {@code input} on stdin and returns stdout as bytes. */
-  private RawResult runRaw(List<String> args, byte[] input) throws IOException {
-    List<String> command =
-        Stream.concat(
-                Stream.of("git", "-C", root.toString(), "-c", "core.quotepath=false"),
-                args.stream())
-            .toList();
-    Process process;
-    try {
-      process = new ProcessBuilder(command).start();
-    } catch (IOException e) {
-      throw new IOException("Cannot run git; is it installed and on PATH? " + e.getMessage(), e);
-    }
-    // Write stdin and read stderr in parallel, so no full pipe can block the process.
-    CompletableFuture<Void> stdin =
-        CompletableFuture.runAsync(
-            () -> {
-              try (var stream = process.getOutputStream()) {
-                stream.write(input);
-              } catch (IOException e) {
-                // git exited early; its exit code and stderr report why.
-              }
-            });
-    CompletableFuture<String> stderr =
-        CompletableFuture.supplyAsync(() -> readQuietly(process.getErrorStream()));
-    byte[] stdout = process.getInputStream().readAllBytes();
-    try {
-      int exitCode = process.waitFor();
-      stdin.join();
-      return new RawResult(exitCode, stdout, stderr.join());
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new IOException("Interrupted while waiting for git", e);
-    }
-  }
-
-  private static String readQuietly(InputStream stream) {
-    try {
-      return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      return e.getMessage();
-    }
   }
 }
