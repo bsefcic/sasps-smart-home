@@ -5,6 +5,7 @@ Output-ul temporar este ignorat în `output/`.
 Rularea măsoară, pentru ambele engines (`baseline` și `patterns`):
 
 - **LOC** (`loc`): numărul de linii de cod din `implementations/baseline`, `implementations/patterns` și `shared/*`, adică linii fizice din fișierele `.java` care conțin cod în afara comentariilor. Liniile goale și cele doar cu comentarii nu se numără.
+- **Complexitatea ciclomatică** (`complexity`): complexitatea McCabe pentru fiecare metodă, pe aceleași categorii ca LOC. Se raportează numărul de metode, totalul, media, mediana, maximul și cele mai complexe 5 metode.
 - **Timpul de execuție** (`runtime`): durata apelurilor directe către engine, pentru patru workloads. Pentru fiecare se raportează timpii bruți ai fiecărei runde, mediana, minimul și maximul (ms), plus mediana per pas (ns/comandă, ns/scenă sau ns/ciclu).
 
 ## Workloads
@@ -51,14 +52,15 @@ Toate comenzile se rulează din rădăcina repository-ului. Este nevoie doar de 
 2. Rulează măsurătorile:
 
    ```powershell
-   java -jar benchmarks/target/smart-home-benchmarks.jar            # loc, apoi runtime
+   java -jar benchmarks/target/smart-home-benchmarks.jar            # loc, complexity, runtime
    java -jar benchmarks/target/smart-home-benchmarks.jar loc        # doar LOC
+   java -jar benchmarks/target/smart-home-benchmarks.jar complexity # doar complexitatea
    java -jar benchmarks/target/smart-home-benchmarks.jar runtime    # doar runtime
    ```
 
    Din alt director, adaugă `--root <cale-către-repo>` la final.
 
-3. Rezultatele sunt scrise în `benchmarks/output/results_DDMMYY_HHMMSS/` (ora locală), în câte un fișier `loc.json` și `runtime.json`. Consola afișează un sumar pentru fiecare mod și commit-ul asociat.
+3. Rezultatele sunt scrise în `benchmarks/output/results_DDMMYY_HHMMSS/` (ora locală), în câte un fișier per mod (`loc.json`, `complexity.json`, `runtime.json`). Consola afișează un sumar pentru fiecare mod și commit-ul asociat.
 
 ## Reproducere
 
@@ -136,6 +138,7 @@ Cod (`src/main/java/ro/upb/sasps/smarthome/benchmarks/`):
 | Fișier | Descriere |
 | --- | --- |
 | `MetricsMain.java` | Punctul de intrare. Citește argumentele (`loc`, `runtime`, `--root`), rulează modurile cerute, afișează sumarul și scrie rapoartele JSON în folderul rulării. |
+| `ComplexityCounter.java` | Calculează complexitatea ciclomatică per metodă cu JavaParser: 1 + `if`, bucle, `catch`, `?:`, `&&`, `\|\|` și etichete `case`. |
 | `LocCounter.java` | Numără liniile de cod din `implementations/baseline`, `implementations/patterns` și `shared/*` (doar `src/main/java`). Exclude liniile goale și pe cele care conțin doar comentarii. |
 | `RuntimeBenchmark.java` | Măsoară timpul de execuție: verificarea dinainte de cronometrare (rezultate și stare finală identică între engines), warm-up, apoi runde pe instanțe noi, cu ordinea engine-urilor alternată. Calculează mediana, minimul și maximul în ms și mediana în ns/pas. |
 | `Workload.java` | Interfața unui scenariu de măsurat: bucla de pași (singura parte cronometrată), verificarea dinainte de cronometrare și verificarea stării finale. |
@@ -153,6 +156,7 @@ Teste (`src/test/java/ro/upb/sasps/smarthome/benchmarks/`):
 | Fișier | Descriere |
 | --- | --- |
 | `StatsTest.java` | Verifică mediana pentru un număr impar și par de valori, plus minimul și maximul. |
+| `ComplexityCounterTest.java` | Măsoară un fișier Java fictiv, fix, cu valori numărate manual. |
 | `LocCounterTest.java` | Numără liniile unui fișier Java fictiv, fix, cu comentarii, linii goale și un string care conține `//`; se așteaptă 6 linii de cod. |
 | `HomeCycleTest.java` | Pe ambele engines: ciclul dă rezultatele așteptate, revine în starea inițială și eșuează când o operație nu are efect. |
 | `RuntimeBenchmarkTest.java` | Rulează toate workloads cu parametri mici; verifică ordinea alternată și un timp pe rundă. |

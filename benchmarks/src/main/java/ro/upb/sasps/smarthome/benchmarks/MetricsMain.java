@@ -13,18 +13,19 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Entry point: {@code java -jar benchmarks/target/smart-home-benchmarks.jar [loc|runtime] [--root
- * <repo>]}. Without a mode, runs loc and then runtime. Writes one JSON report per mode to {@code
- * <repo>/benchmarks/output/results_DDMMYY_HHMMSS/}.
+ * Entry point: {@code java -jar benchmarks/target/smart-home-benchmarks.jar
+ * [loc|complexity|runtime] [--root <repo>]}. Without a mode, runs all three in that order. Writes
+ * one JSON report per mode to {@code <repo>/benchmarks/output/results_DDMMYY_HHMMSS/}.
  */
 public final class MetricsMain {
 
   static final String USAGE =
-      "Usage: java -jar benchmarks/target/smart-home-benchmarks.jar [loc|runtime] [--root <repo>]"
+      "Usage: java -jar benchmarks/target/smart-home-benchmarks.jar [loc|complexity|runtime]"
+          + " [--root <repo>]"
           + System.lineSeparator()
-          + "  Without a mode, runs loc and then runtime into the same results folder.";
+          + "  Without a mode, runs loc, complexity and runtime into the same results folder.";
 
-  static final List<String> MODES = List.of("loc", "runtime");
+  static final List<String> MODES = List.of("loc", "complexity", "runtime");
 
   /** Run folder name in local time, e.g. results_141126_093005 for 14 Nov 2026, 09:30:05. */
   static final DateTimeFormatter RUN_FOLDER =
@@ -89,13 +90,18 @@ public final class MetricsMain {
   private static Path runMode(
       String mode, Path root, List<String> args, PrintStream out, LocalDateTime started)
       throws IOException {
+    // Source metrics describe the checkout; runtime describes the code built into the JAR.
     Provenance provenance =
-        "loc".equals(mode) ? Provenance.forLoc(root, args) : Provenance.forRuntime(args);
+        "runtime".equals(mode) ? Provenance.forRuntime(args) : Provenance.forLoc(root, args);
     Object results;
     if ("loc".equals(mode)) {
       LocCounter.LocReport loc = new LocCounter().count(root);
       printLoc(out, loc);
       results = loc;
+    } else if ("complexity".equals(mode)) {
+      ComplexityCounter.ComplexityReport complexity = new ComplexityCounter().count(root);
+      printComplexity(out, complexity);
+      results = complexity;
     } else {
       out.println("Running runtime benchmark " + RuntimeBenchmark.Config.DEFAULT + " ...");
       RuntimeBenchmark.Result runtime =
@@ -147,6 +153,26 @@ public final class MetricsMain {
         "total",
         loc.total().codeLines(),
         loc.total().files());
+  }
+
+  private static void printComplexity(
+      PrintStream out, ComplexityCounter.ComplexityReport complexity) {
+    out.println(complexity.definition());
+    for (Map.Entry<String, ComplexityCounter.CategoryComplexity> entry :
+        complexity.categories().entrySet()) {
+      ComplexityCounter.CategoryComplexity category = entry.getValue();
+      String most = category.mostComplex().isEmpty() ? "-" : category.mostComplex().get(0).method();
+      out.printf(
+          Locale.ROOT,
+          "  %-10s %4d methods, total %4d, mean %.2f, median %.1f, max %3d (%s)%n",
+          entry.getKey(),
+          category.methods(),
+          category.total(),
+          category.mean(),
+          category.median(),
+          category.max(),
+          most);
+    }
   }
 
   private static void printRuntime(PrintStream out, RuntimeBenchmark.Result result) {

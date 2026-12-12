@@ -97,7 +97,7 @@ public final class LocCounter {
     return dir;
   }
 
-  private static List<Path> javaFiles(Path sourceRoot) throws IOException {
+  static List<Path> javaFiles(Path sourceRoot) throws IOException {
     try (Stream<Path> paths = Files.walk(sourceRoot)) {
       return paths
           .filter(Files::isRegularFile)
