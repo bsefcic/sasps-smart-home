@@ -100,7 +100,7 @@ public final class ComplexityCounter {
     return methods;
   }
 
-  private static CategoryComplexity summarize(List<MethodComplexity> methods) {
+  static CategoryComplexity summarize(List<MethodComplexity> methods) {
     if (methods.isEmpty()) {
       return new CategoryComplexity(0, 0, 0, 0, 0, List.of());
     }

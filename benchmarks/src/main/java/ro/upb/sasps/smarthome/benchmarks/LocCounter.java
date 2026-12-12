@@ -25,6 +25,12 @@ public final class LocCounter {
   public static final String PATTERNS = "patterns";
   public static final String SHARED = "shared";
 
+  static final Map<String, String> SOURCE_GLOBS =
+      Map.of(
+          BASELINE, "implementations/baseline/src/main/java/**/*.java",
+          PATTERNS, "implementations/patterns/src/main/java/**/*.java",
+          SHARED, "shared/*/src/main/java/**/*.java");
+
   public record CategoryCount(long files, long codeLines) {}
 
   /** categoryRoots lists the repository-relative source folders actually walked per category. */

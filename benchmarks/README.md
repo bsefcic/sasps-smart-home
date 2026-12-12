@@ -6,6 +6,7 @@ Rularea măsoară, pentru ambele engines (`baseline` și `patterns`):
 
 - **LOC** (`loc`): numărul de linii de cod din `implementations/baseline`, `implementations/patterns` și `shared/*`, adică linii fizice din fișierele `.java` care conțin cod în afara comentariilor. Liniile goale și cele doar cu comentarii nu se numără.
 - **Complexitatea ciclomatică** (`complexity`): complexitatea McCabe pentru fiecare metodă, pe aceleași categorii ca LOC. Se raportează numărul de metode, totalul, media, mediana, maximul și cele mai complexe 5 metode.
+- **Diff-ul din Git** (`diff`): fișierele modificate, adăugate și șterse, plus liniile adăugate și șterse, pe aceleași categorii ca LOC, plus, înainte și după (cu diferența): LOC, numărul de metode, complexitatea medie și maximă pe metodă. `diff <commit>` compară commitul cu primul său părinte (de exemplu, commitul unei extensii din S2 cu `main` de dinainte). `diff` fără commit compară directorul de lucru, inclusiv modificările necomise și fișierele noi, cu punctul de ramificare din `main`. Nu rulează implicit.
 - **Timpul de execuție** (`runtime`): durata apelurilor directe către engine, pentru patru workloads. Pentru fiecare se raportează timpii bruți ai fiecărei runde, mediana, minimul și maximul (ms), plus mediana per pas (ns/comandă, ns/scenă sau ns/ciclu).
 
 ## Workloads
@@ -56,11 +57,13 @@ Toate comenzile se rulează din rădăcina repository-ului. Este nevoie doar de 
    java -jar benchmarks/target/smart-home-benchmarks.jar loc        # doar LOC
    java -jar benchmarks/target/smart-home-benchmarks.jar complexity # doar complexitatea
    java -jar benchmarks/target/smart-home-benchmarks.jar runtime    # doar runtime
+   java -jar benchmarks/target/smart-home-benchmarks.jar diff e088b4a # diff-ul unui commit
+   java -jar benchmarks/target/smart-home-benchmarks.jar diff       # diff-ul față de main
    ```
 
    Din alt director, adaugă `--root <cale-către-repo>` la final.
 
-3. Rezultatele sunt scrise în `benchmarks/output/results_DDMMYY_HHMMSS/` (ora locală), în câte un fișier per mod (`loc.json`, `complexity.json`, `runtime.json`). Consola afișează un sumar pentru fiecare mod și commit-ul asociat.
+3. Rezultatele sunt scrise în `benchmarks/output/results_DDMMYY_HHMMSS/` (ora locală), în câte un fișier per mod (`loc.json`, `complexity.json`, `runtime.json`). Modul `diff` scrie direct în `benchmarks/output/`: `diff_<sha scurt>_<subiectul commitului>.json` pentru un commit (de exemplu `diff_e088b4a_s2-05-regleaza-temperatura-in-modurile-confort-si-eco.json`) și `diff_current.json` pentru directorul de lucru. O nouă rulare a aceluiași diff suprascrie fișierul. Consola afișează un sumar pentru fiecare mod și commit-ul asociat.
 
 ## Reproducere
 
@@ -137,8 +140,9 @@ Cod (`src/main/java/ro/upb/sasps/smarthome/benchmarks/`):
 
 | Fișier | Descriere |
 | --- | --- |
-| `MetricsMain.java` | Punctul de intrare. Citește argumentele (`loc`, `runtime`, `--root`), rulează modurile cerute, afișează sumarul și scrie rapoartele JSON în folderul rulării. |
+| `MetricsMain.java` | Punctul de intrare. Citește argumentele (`loc`, `complexity`, `runtime`, `diff [<commit>]`, `--root`), rulează modurile cerute, afișează sumarul și scrie rapoartele JSON în folderul rulării (pentru `diff`, direct în `benchmarks/output/`). |
 | `ComplexityCounter.java` | Calculează complexitatea ciclomatică per metodă cu JavaParser: 1 + `if`, bucle, `catch`, `?:`, `&&`, `\|\|` și etichete `case`. |
+| `DiffCounter.java` | Statistica diff-ului din Git pe categoriile LOC: rulează `git diff --name-status` și `--numstat` cu opțiuni fixe și salvează comenzile pentru reproducere. Măsoară LOC și complexitatea pe ambele versiuni, citite direct din Git, fără checkout. |
 | `LocCounter.java` | Numără liniile de cod din `implementations/baseline`, `implementations/patterns` și `shared/*` (doar `src/main/java`). Exclude liniile goale și pe cele care conțin doar comentarii. |
 | `RuntimeBenchmark.java` | Măsoară timpul de execuție: verificarea dinainte de cronometrare (rezultate și stare finală identică între engines), warm-up, apoi runde pe instanțe noi, cu ordinea engine-urilor alternată. Calculează mediana, minimul și maximul în ms și mediana în ns/pas. |
 | `Workload.java` | Interfața unui scenariu de măsurat: bucla de pași (singura parte cronometrată), verificarea dinainte de cronometrare și verificarea stării finale. |
@@ -157,6 +161,7 @@ Teste (`src/test/java/ro/upb/sasps/smarthome/benchmarks/`):
 | --- | --- |
 | `StatsTest.java` | Verifică mediana pentru un număr impar și par de valori, plus minimul și maximul. |
 | `ComplexityCounterTest.java` | Măsoară un fișier Java fictiv, fix, cu valori numărate manual. |
+| `DiffCounterTest.java` | Grupează pe categorii o ieșire `git diff` fictivă, fixă (modificat, adăugat, redenumit, șters, nou necomis). |
 | `LocCounterTest.java` | Numără liniile unui fișier Java fictiv, fix, cu comentarii, linii goale și un string care conține `//`; se așteaptă 6 linii de cod. |
 | `HomeCycleTest.java` | Pe ambele engines: ciclul dă rezultatele așteptate, revine în starea inițială și eșuează când o operație nu are efect. |
 | `RuntimeBenchmarkTest.java` | Rulează toate workloads cu parametri mici; verifică ordinea alternată și un timp pe rundă. |
