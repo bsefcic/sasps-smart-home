@@ -1,0 +1,220 @@
+{
+  "mode" : "diff",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : ".git",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:29.548Z",
+    "arguments" : [ "diff", "2755d21" ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar diff 2755d21" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "definition" : "git diff --numstat/--name-status with rename detection (-M), limited to .java files in the LOC source folders. Modified = M, R, T; added = A, C (and untracked files in working-tree mode); deleted = D. Lines are raw git line counts (comments and blank lines included). Before/after metrics (LOC, methods, mean and max complexity per method) are the loc and complexity measures on the base tree and on the target tree (the files on disk in working-tree mode); the same numbers come from checking out each side and running the loc and complexity modes.",
+    "target" : "2755d21618a494d00a288fe8395389d8e2f93e5f",
+    "targetSubject" : "[S2-10] Gestionează membrii casei prin API, cu acces pe roluri [Proxy] (#30)",
+    "base" : "71083380096236ad5e43d3a53f2f905ff1bc2909",
+    "baseReason" : "parent of 2755d21",
+    "categoryGlobs" : {
+      "baseline" : "implementations/baseline/src/main/java/**/*.java",
+      "patterns" : "implementations/patterns/src/main/java/**/*.java",
+      "shared" : "shared/*/src/main/java/**/*.java"
+    },
+    "gitCommands" : [ "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --name-status 71083380096236ad5e43d3a53f2f905ff1bc2909 2755d21618a494d00a288fe8395389d8e2f93e5f -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'", "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --numstat 71083380096236ad5e43d3a53f2f905ff1bc2909 2755d21618a494d00a288fe8395389d8e2f93e5f -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'" ],
+    "categories" : {
+      "baseline" : {
+        "modified" : 2,
+        "added" : 1,
+        "deleted" : 1,
+        "linesAdded" : 144,
+        "linesDeleted" : 56
+      },
+      "patterns" : {
+        "modified" : 4,
+        "added" : 1,
+        "deleted" : 1,
+        "linesAdded" : 158,
+        "linesDeleted" : 83
+      },
+      "shared" : {
+        "modified" : 4,
+        "added" : 3,
+        "deleted" : 0,
+        "linesAdded" : 87,
+        "linesDeleted" : 0
+      }
+    },
+    "metrics" : {
+      "baseline" : {
+        "before" : {
+          "codeLines" : 329,
+          "methods" : 23,
+          "meanComplexity" : 3.130434782608696,
+          "maxComplexity" : 9
+        },
+        "after" : {
+          "codeLines" : 409,
+          "methods" : 32,
+          "meanComplexity" : 2.4375,
+          "maxComplexity" : 9
+        },
+        "change" : {
+          "codeLines" : 80,
+          "methods" : 9,
+          "meanComplexity" : -0.6929347826086958,
+          "maxComplexity" : 0
+        }
+      },
+      "patterns" : {
+        "before" : {
+          "codeLines" : 599,
+          "methods" : 62,
+          "meanComplexity" : 1.8709677419354838,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 667,
+          "methods" : 69,
+          "meanComplexity" : 1.7246376811594204,
+          "maxComplexity" : 6
+        },
+        "change" : {
+          "codeLines" : 68,
+          "methods" : 7,
+          "meanComplexity" : -0.14633006077606336,
+          "maxComplexity" : -2
+        }
+      },
+      "shared" : {
+        "before" : {
+          "codeLines" : 332,
+          "methods" : 47,
+          "meanComplexity" : 1.7446808510638299,
+          "maxComplexity" : 7
+        },
+        "after" : {
+          "codeLines" : 399,
+          "methods" : 57,
+          "meanComplexity" : 1.6666666666666667,
+          "maxComplexity" : 7
+        },
+        "change" : {
+          "codeLines" : 67,
+          "methods" : 10,
+          "meanComplexity" : -0.07801418439716312,
+          "maxComplexity" : 0
+        }
+      }
+    },
+    "files" : [ {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+      "category" : "baseline",
+      "status" : "M",
+      "linesAdded" : 94,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/Household.java",
+      "category" : "baseline",
+      "status" : "M",
+      "linesAdded" : 29,
+      "linesDeleted" : 48
+    }, {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/HouseholdRuleException.java",
+      "category" : "baseline",
+      "status" : "A",
+      "linesAdded" : 21,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/Role.java",
+      "category" : "baseline",
+      "status" : "D",
+      "linesAdded" : 0,
+      "linesDeleted" : 8
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/Household.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 35,
+      "linesDeleted" : 59
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/HouseholdMembers.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 5,
+      "linesDeleted" : 4
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/HouseholdProxy.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 9,
+      "linesDeleted" : 12
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/HouseholdRuleException.java",
+      "category" : "patterns",
+      "status" : "A",
+      "linesAdded" : 21,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/PatternsHome.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 88,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/Role.java",
+      "category" : "patterns",
+      "status" : "D",
+      "linesAdded" : 0,
+      "linesDeleted" : 8
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/CommandResult.java",
+      "category" : "shared",
+      "status" : "M",
+      "linesAdded" : 23,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ContractChecks.java",
+      "category" : "shared",
+      "status" : "M",
+      "linesAdded" : 8,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ErrorCode.java",
+      "category" : "shared",
+      "status" : "M",
+      "linesAdded" : 4,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/HouseholdMember.java",
+      "category" : "shared",
+      "status" : "A",
+      "linesAdded" : 11,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/HouseholdResult.java",
+      "category" : "shared",
+      "status" : "A",
+      "linesAdded" : 22,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/MemberRole.java",
+      "category" : "shared",
+      "status" : "A",
+      "linesAdded" : 7,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/SmartHome.java",
+      "category" : "shared",
+      "status" : "M",
+      "linesAdded" : 12,
+      "linesDeleted" : 0
+    } ]
+  }
+}

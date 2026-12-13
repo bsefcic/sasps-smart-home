@@ -1,0 +1,142 @@
+{
+  "mode" : "diff",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : ".git",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:27.662Z",
+    "arguments" : [ "diff", "5e8ab38" ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar diff 5e8ab38" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "definition" : "git diff --numstat/--name-status with rename detection (-M), limited to .java files in the LOC source folders. Modified = M, R, T; added = A, C (and untracked files in working-tree mode); deleted = D. Lines are raw git line counts (comments and blank lines included). Before/after metrics (LOC, methods, mean and max complexity per method) are the loc and complexity measures on the base tree and on the target tree (the files on disk in working-tree mode); the same numbers come from checking out each side and running the loc and complexity modes.",
+    "target" : "5e8ab38806f14738d67bec21503f825c9e9e6d4a",
+    "targetSubject" : "[S2-02] Add Vendor B thermostat simulator, adapter, and tests (#27)",
+    "base" : "70f1139a7a568d62c8336c2633dbbdbf93eec048",
+    "baseReason" : "parent of 5e8ab38",
+    "categoryGlobs" : {
+      "baseline" : "implementations/baseline/src/main/java/**/*.java",
+      "patterns" : "implementations/patterns/src/main/java/**/*.java",
+      "shared" : "shared/*/src/main/java/**/*.java"
+    },
+    "gitCommands" : [ "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --name-status 70f1139a7a568d62c8336c2633dbbdbf93eec048 5e8ab38806f14738d67bec21503f825c9e9e6d4a -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'", "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --numstat 70f1139a7a568d62c8336c2633dbbdbf93eec048 5e8ab38806f14738d67bec21503f825c9e9e6d4a -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'" ],
+    "categories" : {
+      "baseline" : {
+        "modified" : 1,
+        "added" : 0,
+        "deleted" : 0,
+        "linesAdded" : 29,
+        "linesDeleted" : 8
+      },
+      "patterns" : {
+        "modified" : 1,
+        "added" : 1,
+        "deleted" : 0,
+        "linesAdded" : 37,
+        "linesDeleted" : 0
+      },
+      "shared" : {
+        "modified" : 0,
+        "added" : 1,
+        "deleted" : 0,
+        "linesAdded" : 35,
+        "linesDeleted" : 0
+      }
+    },
+    "metrics" : {
+      "baseline" : {
+        "before" : {
+          "codeLines" : 233,
+          "methods" : 20,
+          "meanComplexity" : 2.65,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 252,
+          "methods" : 21,
+          "meanComplexity" : 2.6666666666666665,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 19,
+          "methods" : 1,
+          "meanComplexity" : 0.016666666666666607,
+          "maxComplexity" : 0
+        }
+      },
+      "patterns" : {
+        "before" : {
+          "codeLines" : 440,
+          "methods" : 49,
+          "meanComplexity" : 1.6734693877551021,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 468,
+          "methods" : 53,
+          "meanComplexity" : 1.6226415094339623,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 28,
+          "methods" : 4,
+          "meanComplexity" : -0.050827878321139774,
+          "maxComplexity" : 0
+        }
+      },
+      "shared" : {
+        "before" : {
+          "codeLines" : 177,
+          "methods" : 25,
+          "meanComplexity" : 1.76,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 204,
+          "methods" : 29,
+          "meanComplexity" : 1.7586206896551724,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 27,
+          "methods" : 4,
+          "meanComplexity" : -0.0013793103448276334,
+          "maxComplexity" : 0
+        }
+      }
+    },
+    "files" : [ {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+      "category" : "baseline",
+      "status" : "M",
+      "linesAdded" : 29,
+      "linesDeleted" : 8
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/PatternsHome.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 4,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/VendorBThermostatAdapter.java",
+      "category" : "patterns",
+      "status" : "A",
+      "linesAdded" : 33,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/simulators/src/main/java/ro/upb/sasps/smarthome/simulators/VendorBThermostat.java",
+      "category" : "shared",
+      "status" : "A",
+      "linesAdded" : 35,
+      "linesDeleted" : 0
+    } ]
+  }
+}

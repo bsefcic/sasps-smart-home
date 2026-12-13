@@ -1,0 +1,45 @@
+{
+  "mode" : "loc",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : ".git",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:05.497Z",
+    "arguments" : [ ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "definition" : "Physical lines in .java files with code outside comments; blank and comment-only lines excluded (not logical LOC).",
+    "categoryRoots" : {
+      "baseline" : [ "implementations/baseline/src/main/java" ],
+      "patterns" : [ "implementations/patterns/src/main/java" ],
+      "shared" : [ "shared/contracts/src/main/java", "shared/simulators/src/main/java" ]
+    },
+    "categories" : {
+      "baseline" : {
+        "files" : 4,
+        "codeLines" : 440
+      },
+      "patterns" : {
+        "files" : 23,
+        "codeLines" : 768
+      },
+      "shared" : {
+        "files" : 26,
+        "codeLines" : 452
+      }
+    },
+    "total" : {
+      "files" : 53,
+      "codeLines" : 1660
+    }
+  }
+}

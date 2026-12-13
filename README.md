@@ -1,6 +1,6 @@
 # Smart Home — SASPS
 
-Simulator de casă inteligentă în **Java 21 și Spring Boot**, cu două engines echivalente: **baseline** (control direct) și **patterns** (Command, Adapter și extensiile planificate). Spring este o interfață comună peste engines, nu parte din logica de design comparată.
+Simulator de casă inteligentă în **Java 21 și Spring Boot**, cu două engines echivalente: **baseline** (control direct) și **patterns** (Command, Adapter, Composite, Observer, Strategy și Proxy). Spring este o interfață comună peste engines, nu parte din logica de design comparată.
 
 **Nou în echipă?** Începe cu [ghidul de arhitectură și diagramele](docs/architecture.md): explică scopul comparației, structura aplicației, fluxul unei comenzi și diferența dintre starter și ținta S1. Apoi citește [contractul v1](docs/contracts-v1.md) și [taskurile explicate pas cu pas](docs/tasks-sprint-1.md). Contractele sunt deja decise.
 
@@ -48,14 +48,14 @@ Pentru PowerShell poți folosi:
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/commands -ContentType application/json -Body '{"type":"set-light-power","deviceId":"living-light","power":true}'
 ```
 
-[Exemplele REST](docs/http/smart-home.http) folosesc aceleași fișiere JSON ca suita HTTP. Rulează-le în IntelliJ HTTP Client sau VS Code REST Client pe portul 8080 pentru patterns, apoi schimbă `baseUrl` la portul 8081 pentru baseline. Exemplele acoperă starea casei, becul, termostatul și scenariile. Erorile 400/404/422 păstrează starea, iar erorile dintr-o comandă a scenariului includ indexul de la zero.
+[Exemplele REST S1](docs/http/smart-home.http) și [exemplele REST S2](docs/http/smart-home-sprint-2.http) folosesc aceleași payload-uri JSON ca suita HTTP. Rulează-le în IntelliJ HTTP Client sau VS Code REST Client pe portul 8080 pentru patterns, apoi schimbă `baseUrl` la portul 8081 pentru baseline (sau folosește scriptul [replay-sprint-2.py](docs/http/replay-sprint-2.py)). Erorile 400/403/404/409/422 păstrează starea, iar erorile dintr-o comandă a scenariului includ `commandIndex` (plate) sau `commandPath` (imbricate).
 
 ## Ce funcționează acum
 
 - Server Spring Boot 3.5.16, validare strictă a JSON-ului, erori uniforme, selectarea engine-ului și CORS configurat pentru un React local viitor.
 - Health, citirea stării, control on/off pentru `living-light` și temperatură pentru termostatele `living-thermostat` (Vendor A) și `bedroom-thermostat` (Vendor B) în ambele variante.
 - Citirile pentru `living-motion` pot aprinde becul din living la trecerea de la lipsa mișcării la mișcare.
-- Command și Adapter în patterns; API direct în baseline.
+- Command, Adapter, Composite, Observer, Strategy și Proxy în patterns; API direct în baseline.
 - Contracte Java și exemple complete pentru termostat și scenarii, cu teste de validare.
 - Simulator VendorAThermostat în Java simplu și adaptorul patterns către interfața Thermostat în Celsius; conectate la engines prin control direct în baseline și Command/Adapter în patterns. Simulatorul pornește la 200 deci-grade Celsius, acceptă 50–350 și păstrează stare independentă per instanță.
 - Teste HTTP reale comune pentru ambele engines, inclusiv păstrarea stării și concurență; CI pe JDK 21.
@@ -66,9 +66,9 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/commands -Conte
 
 **S2-05 implementat:** în ambele variante, o citire de 16°C setează termostatul din living la 22°C în Confort și la 18°C în Eco. Modul selectat se păstrează până la următoarea selecție sau până la restart. Vezi [contractul S2](docs/contracts-sprint-2.md#automatizarea-temperaturii) și [exemplele REST](docs/http/smart-home-sprint-2.http).
 
-**S2-10 implementat:** membrii casei se gestionează prin `/api/v1/household`, în ambele engines. Membrul care face cererea se trimite în header-ul `X-Member`; orice membru citește lista, iar doar proprietarul o modifică și transferă rolul `owner`. Fiecare casă are propriii membri, fără Singleton. Vezi [contractul S2](docs/contracts-sprint-2.md#membrii-casei).
+**S2-10 implementat:** membrii casei se gestionează prin `/api/v1/household/members` și `/api/v1/household/owner`, în ambele engines. Membrul care face cererea se trimite în header-ul `X-Member`; orice membru citește lista, iar doar proprietarul o modifică și transferă rolul `owner`. Fiecare casă are propriii membri, fără Singleton. Vezi [contractul S2](docs/contracts-sprint-2.md#membrii-casei).
 
-React nu este implementat și nu este necesar pentru S1. Îl putem conecta ulterior la API; origin-urile implicite permise sunt http://localhost:5173 și http://localhost:3000. Nu sunt necesare hardware, baze de date, Docker sau chei API.
+React nu este implementat și nu este necesar pentru S1–S2. Îl putem conecta ulterior la API; origin-urile implicite permise sunt http://localhost:5173 și http://localhost:3000. Nu sunt necesare hardware, baze de date, Docker sau chei API.
 
 ## Module
 
@@ -81,7 +81,7 @@ React nu este implementat și nu este necesar pentru S1. Îl putem conecta ulter
 | server | Spring Boot, HTTP, DI și sincronizarea sesiunii |
 | app | Demo CLI opțional din bootstrap-ul Java |
 | acceptance-tests | Suită de acceptanță comună și fixtures JSON |
-| benchmarks / experiments | Metodologie; scripturile vin în stories dedicate |
+| benchmarks / experiments | Runner-ul LOC, complexitate, diff Git și runtime ([benchmarks/README.md](benchmarks/README.md)); protocol, izolator, grader și pilot AI S2 ([experiments/README.md](experiments/README.md)) |
 
 Structură Java standard: src/main/java, src/test/java și src/test/resources. Nu partajăm logica de execuție/scenarii între engines.
 
@@ -108,6 +108,7 @@ Pe Windows înlocuiește ./mvnw cu `.\mvnw.cmd`. CI verifică și pornirea JAR-u
 - [Contractul REST pentru Sprintul 2](docs/contracts-sprint-2.md)
 - [Taskuri S1 cu pași și rezultate așteptate](docs/tasks-sprint-1.md)
 - [Scope](docs/scope.md) și [plan/calendar](docs/plan.md)
+- [Demo S2](docs/demo-sprint-2.md), [notă de progres S2](docs/progress-sprint-2.md) și [rezultate Sprint 2](docs/results/sprint-2/loc.json)
 - [Arhitectură](docs/architecture.md), [lucru cu AI](docs/ai-workflow.md), [evaluare](docs/evaluation.md)
 
-Comparăm metrici structurale, schimbări, corectitudine și execuție. Măsurăm engines direct; latența HTTP/Spring se raportează separat. Experimentul AI este planificat pentru S2–S3, cu workspace-uri izolate. Nu presupunem că patterns câștigă la toate metricile.
+Comparăm metrici structurale (LOC, complexitate ciclomatică, diff Git), corectitudine, execuție și efort AI. Măsurăm engines direct; latența HTTP/Spring se raportează separat. Pilotul AI S2 (`toggle-light`) este finalizat, iar evaluarea finală S3 folosește workspace-uri izolate pe extensiile rezervate. Nu presupunem că patterns câștigă la toate metricile.
