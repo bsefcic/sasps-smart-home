@@ -1,0 +1,33 @@
+=== patterns :8080 ===
+inventar: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":20.0},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}
+scene-evening: 200 {"ok":true,"executedCommands":3,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+scene-direct-cycle: 400 {"ok":false,"error":{"code":"SCENE_CYCLE","message":"Scene cycle: loop","commandPath":[1,0]}}
+inventar după scene-direct-cycle: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}
+motion-true: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+motion-false: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+mode-eco: 200 {"ok":true,"mode":"eco"}
+eco-16: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}}
+eco-prag-17: 200 {"ok":true,"executedCommands":0,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}}
+members-list-ioana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"}]}
+members-add-denied-ioana: 403 {"ok":false,"error":{"code":"ACCESS_DENIED","message":"Access denied for ioana"}}
+membri după members-add-denied-ioana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"}]}
+members-add-ana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"},{"name":"radu2","role":"child"}]}
+inventar-final: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}
+membri-final: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"},{"name":"radu2","role":"child"}]}
+=== baseline :8081 ===
+inventar: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":20.0},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}
+scene-evening: 200 {"ok":true,"executedCommands":3,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+scene-direct-cycle: 400 {"ok":false,"error":{"code":"SCENE_CYCLE","message":"Scene cycle: loop","commandPath":[1,0]}}
+inventar după scene-direct-cycle: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":false},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}
+motion-true: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+motion-false: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":20.0}]}}
+mode-eco: 200 {"ok":true,"mode":"eco"}
+eco-16: 200 {"ok":true,"executedCommands":1,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}}
+eco-prag-17: 200 {"ok":true,"executedCommands":0,"snapshot":{"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}}
+members-list-ioana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"}]}
+members-add-denied-ioana: 403 {"ok":false,"error":{"code":"ACCESS_DENIED","message":"Access denied for ioana"}}
+membri după members-add-denied-ioana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"}]}
+members-add-ana: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"},{"name":"radu2","role":"child"}]}
+inventar-final: 200 {"devices":[{"id":"bedroom-thermostat","kind":"thermostat","targetTemperature":22.1},{"id":"living-light","kind":"light","power":true},{"id":"living-thermostat","kind":"thermostat","targetTemperature":18.0}]}
+membri-final: 200 {"ok":true,"members":[{"name":"ana","role":"owner"},{"name":"mihai","role":"adult"},{"name":"ioana","role":"child"},{"name":"radu2","role":"child"}]}
+OK: răspunsuri echivalente; starea și membrii au rămas neschimbate după fiecare eroare.

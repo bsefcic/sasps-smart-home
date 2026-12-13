@@ -41,8 +41,13 @@ Statusurile curente sunt în [ClickUp — Smart Home SASPS](https://app.clickup.
 
 După bootstrap: #3 și #10 pot începe; se pot pregăti în paralel cazuri de test din specificația fixă. #4 urmează simulatorului, #5 integrează controlul, iar #6 implementează scenele. #9 poate fi lucrat după #5; #7/#8 după #6. #11 închide sprintul. Estimările includ verificări și se ajustează la capacitatea reală a echipei.
 
-## Pornire S2
+## Pornire S2 și livrabile M2
 
-- Folosim commitul de referință din [nota de progres](progress-sprint-1.md) pentru comparația cu S1. Păstrăm rezultatele brute și rerulăm aceleași fluxuri pe noul commit, în același mediu, înainte de a adăuga măsurători pentru fluxuri noi.
-- Fluxul Observer de mișcare este deja integrat prin #25. Următorul pas este alinierea contractului REST S2 cu fluxul existent înainte de extinderea inventarului, scenariilor și politicilor de temperatură.
-- Păstrăm verificările comune și guard-ul S1-10 în CI. Pilotul AI rămâne separat, pe același task pentru ambele variante și cu rezultate identificate prin SHA.
+- Folosim commitul de referință din [nota de progres S1](progress-sprint-1.md) pentru comparația cu S1. Păstrăm rezultatele brute și rerulăm aceleași fluxuri pe noul commit, în același mediu, înainte de a adăuga măsurători pentru fluxuri noi.
+- Fluxul Observer de mișcare (`#25`), Vendor B (`#27`), contractul REST S2 (`#28`), scenele imbricate (`#29`), membrii casei cu Proxy fără Singleton (`#30`) și modurile Confort/Eco (`#31`) sunt integrate pe `main`.
+- Runner-ul de benchmark `S2-06` (`#32`), pilotul AI `S2-07` (`#33`), analiza de complexitate/diff `S2-08` (`#34`), [demo-ul REST S2](demo-sprint-2.md) și [nota de progres S2](progress-sprint-2.md) (commit curat `a4e2c12d983b7a72649082e9591e257a3e22ffc6`) închid livrabilele Milestone 2.
+
+## Pornire S3
+
+- Înghețăm versiunile de referință, neutralizăm indiciile reziduale de denumire și definim testele externe pentru cele 3 extensii rezervate (`S3-01`).
+- Rulăm experimentele AI finale cu `≥3` rulări/variantă în ordine alternată (`S3-02`), consolidăm măsurătorile `S1 vs. S2/S3` (`S3-03`) și redactăm raportul final și prezentarea M3 (`S3-04`–`S3-06`).

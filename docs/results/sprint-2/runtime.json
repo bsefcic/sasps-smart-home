@@ -1,0 +1,456 @@
+{
+  "mode" : "runtime",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : "build",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:05.958Z",
+    "arguments" : [ ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "config" : {
+      "warmupSteps" : 200000,
+      "rounds" : 10,
+      "stepsPerRound" : 1000000
+    },
+    "workloads" : {
+      "light-toggle" : {
+        "description" : "execute(SetLightPower(living-light)) alternating on/off, starting with on; final state: light off, thermostat unchanged",
+        "stepUnit" : "command",
+        "checkedFinalSnapshot" : {
+          "devices" : [ {
+            "id" : "bedroom-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          }, {
+            "id" : "living-light",
+            "kind" : "light",
+            "power" : false
+          }, {
+            "id" : "living-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          } ]
+        },
+        "warmupOrder" : [ "baseline", "patterns" ],
+        "rounds" : [ {
+          "round" : 1,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 7.4006,
+            "patterns" : 8.9642
+          }
+        }, {
+          "round" : 2,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 14.9764,
+            "patterns" : 10.1675
+          }
+        }, {
+          "round" : 3,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 8.4464,
+            "patterns" : 8.2496
+          }
+        }, {
+          "round" : 4,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 5.7344,
+            "patterns" : 9.394
+          }
+        }, {
+          "round" : 5,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 5.6288,
+            "patterns" : 6.2717
+          }
+        }, {
+          "round" : 6,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 6.1212,
+            "patterns" : 5.9187
+          }
+        }, {
+          "round" : 7,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 5.7531,
+            "patterns" : 6.2396
+          }
+        }, {
+          "round" : 8,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 8.2513,
+            "patterns" : 8.0941
+          }
+        }, {
+          "round" : 9,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 8.026,
+            "patterns" : 6.1507
+          }
+        }, {
+          "round" : 10,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 6.1523,
+            "patterns" : 5.9899
+          }
+        } ],
+        "engines" : {
+          "baseline" : {
+            "rawMs" : [ 7.4006, 14.9764, 8.4464, 5.7344, 5.6288, 6.1212, 5.7531, 8.2513, 8.026, 6.1523 ],
+            "medianMs" : 6.7764500000000005,
+            "minMs" : 5.6288,
+            "maxMs" : 14.9764,
+            "medianNsPerStep" : 6.7764500000000005
+          },
+          "patterns" : {
+            "rawMs" : [ 8.9642, 10.1675, 8.2496, 9.394, 6.2717, 5.9187, 6.2396, 8.0941, 6.1507, 5.9899 ],
+            "medianMs" : 7.1829,
+            "minMs" : 5.9187,
+            "maxMs" : 10.1675,
+            "medianNsPerStep" : 7.1829
+          }
+        }
+      },
+      "thermostat" : {
+        "description" : "execute(SetTargetTemperature(living-thermostat)) alternating 20.5 / 21.5 °C; final state: target 21.5, light unchanged",
+        "stepUnit" : "command",
+        "checkedFinalSnapshot" : {
+          "devices" : [ {
+            "id" : "bedroom-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          }, {
+            "id" : "living-light",
+            "kind" : "light",
+            "power" : false
+          }, {
+            "id" : "living-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 21.5
+          } ]
+        },
+        "warmupOrder" : [ "baseline", "patterns" ],
+        "rounds" : [ {
+          "round" : 1,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 12.8857,
+            "patterns" : 87.5425
+          }
+        }, {
+          "round" : 2,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 12.9743,
+            "patterns" : 92.422
+          }
+        }, {
+          "round" : 3,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 13.3239,
+            "patterns" : 85.3457
+          }
+        }, {
+          "round" : 4,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 11.6511,
+            "patterns" : 88.2189
+          }
+        }, {
+          "round" : 5,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 11.0655,
+            "patterns" : 87.1088
+          }
+        }, {
+          "round" : 6,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 10.8123,
+            "patterns" : 95.8119
+          }
+        }, {
+          "round" : 7,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 11.5404,
+            "patterns" : 86.2447
+          }
+        }, {
+          "round" : 8,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 10.6829,
+            "patterns" : 88.41
+          }
+        }, {
+          "round" : 9,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 11.5133,
+            "patterns" : 87.6534
+          }
+        }, {
+          "round" : 10,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 10.6015,
+            "patterns" : 85.3223
+          }
+        } ],
+        "engines" : {
+          "baseline" : {
+            "rawMs" : [ 12.8857, 12.9743, 13.3239, 11.6511, 11.0655, 10.8123, 11.5404, 10.6829, 11.5133, 10.6015 ],
+            "medianMs" : 11.52685,
+            "minMs" : 10.6015,
+            "maxMs" : 13.3239,
+            "medianNsPerStep" : 11.52685
+          },
+          "patterns" : {
+            "rawMs" : [ 87.5425, 92.422, 85.3457, 88.2189, 87.1088, 95.8119, 86.2447, 88.41, 87.6534, 85.3223 ],
+            "medianMs" : 87.59795,
+            "minMs" : 85.3223,
+            "maxMs" : 95.8119,
+            "medianNsPerStep" : 87.59795
+          }
+        }
+      },
+      "scene" : {
+        "description" : "executeScene alternating arrive-home (light on, 21.0 °C) / leave-home (light off, 18.0 °C); final state: light off, target 18.0",
+        "stepUnit" : "scene",
+        "checkedFinalSnapshot" : {
+          "devices" : [ {
+            "id" : "bedroom-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          }, {
+            "id" : "living-light",
+            "kind" : "light",
+            "power" : false
+          }, {
+            "id" : "living-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 18.0
+          } ]
+        },
+        "warmupOrder" : [ "baseline", "patterns" ],
+        "rounds" : [ {
+          "round" : 1,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 19.6202,
+            "patterns" : 100.244
+          }
+        }, {
+          "round" : 2,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 15.8997,
+            "patterns" : 99.2237
+          }
+        }, {
+          "round" : 3,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 16.7723,
+            "patterns" : 99.888
+          }
+        }, {
+          "round" : 4,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 15.5579,
+            "patterns" : 98.999
+          }
+        }, {
+          "round" : 5,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 16.1821,
+            "patterns" : 101.7415
+          }
+        }, {
+          "round" : 6,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 15.5113,
+            "patterns" : 100.0049
+          }
+        }, {
+          "round" : 7,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 15.8002,
+            "patterns" : 99.5869
+          }
+        }, {
+          "round" : 8,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 16.3049,
+            "patterns" : 100.0685
+          }
+        }, {
+          "round" : 9,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 15.5783,
+            "patterns" : 98.8797
+          }
+        }, {
+          "round" : 10,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 16.2523,
+            "patterns" : 100.1789
+          }
+        } ],
+        "engines" : {
+          "baseline" : {
+            "rawMs" : [ 19.6202, 15.8997, 16.7723, 15.5579, 16.1821, 15.5113, 15.8002, 16.3049, 15.5783, 16.2523 ],
+            "medianMs" : 16.0409,
+            "minMs" : 15.5113,
+            "maxMs" : 19.6202,
+            "medianNsPerStep" : 16.0409
+          },
+          "patterns" : {
+            "rawMs" : [ 100.244, 99.2237, 99.888, 98.999, 101.7415, 100.0049, 99.5869, 100.0685, 98.8797, 100.1789 ],
+            "medianMs" : 99.94645,
+            "minMs" : 98.8797,
+            "maxMs" : 101.7415,
+            "medianNsPerStep" : 99.94645
+          }
+        }
+      },
+      "cycle" : {
+        "description" : "cycle of 9 operations: execute(SetTargetTemperature(bedroom-thermostat, 22.1)) [Vendor B]; reportMotion(living-motion, true) [turns the light on]; reportMotion(living-motion, false) [re-arms the sensor, light stays on]; selectTemperatureMode(ECO); reportTemperature(living-temperature, 16.0) [eco: target 18.0, 1 command]; selectTemperatureMode(COMFORT); reportTemperature(living-temperature, 16.0) [comfort: target 22.0, 1 command]; reportTemperature(living-temperature, 21.0) [comfort: target kept, 0 commands]; executeNestedScene(reset-home) [3 levels, 3 commands: light off, both targets 20.0]; final state: initial state",
+        "stepUnit" : "cycle",
+        "checkedFinalSnapshot" : {
+          "devices" : [ {
+            "id" : "bedroom-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          }, {
+            "id" : "living-light",
+            "kind" : "light",
+            "power" : false
+          }, {
+            "id" : "living-thermostat",
+            "kind" : "thermostat",
+            "targetTemperature" : 20.0
+          } ]
+        },
+        "warmupOrder" : [ "baseline", "patterns" ],
+        "rounds" : [ {
+          "round" : 1,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 851.8445,
+            "patterns" : 850.8822
+          }
+        }, {
+          "round" : 2,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 870.3324,
+            "patterns" : 847.7688
+          }
+        }, {
+          "round" : 3,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 855.4502,
+            "patterns" : 854.738
+          }
+        }, {
+          "round" : 4,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 869.6276,
+            "patterns" : 859.4447
+          }
+        }, {
+          "round" : 5,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 866.0409,
+            "patterns" : 911.8884
+          }
+        }, {
+          "round" : 6,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 844.7904,
+            "patterns" : 884.6988
+          }
+        }, {
+          "round" : 7,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 866.1372,
+            "patterns" : 984.0353
+          }
+        }, {
+          "round" : 8,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 876.9728,
+            "patterns" : 964.4039
+          }
+        }, {
+          "round" : 9,
+          "order" : [ "baseline", "patterns" ],
+          "ms" : {
+            "baseline" : 873.9693,
+            "patterns" : 830.9105
+          }
+        }, {
+          "round" : 10,
+          "order" : [ "patterns", "baseline" ],
+          "ms" : {
+            "baseline" : 856.6281,
+            "patterns" : 831.6607
+          }
+        } ],
+        "engines" : {
+          "baseline" : {
+            "rawMs" : [ 851.8445, 870.3324, 855.4502, 869.6276, 866.0409, 844.7904, 866.1372, 876.9728, 873.9693, 856.6281 ],
+            "medianMs" : 866.08905,
+            "minMs" : 844.7904,
+            "maxMs" : 876.9728,
+            "medianNsPerStep" : 866.08905
+          },
+          "patterns" : {
+            "rawMs" : [ 850.8822, 847.7688, 854.738, 859.4447, 911.8884, 884.6988, 984.0353, 964.4039, 830.9105, 831.6607 ],
+            "medianMs" : 857.09135,
+            "minMs" : 830.9105,
+            "maxMs" : 984.0353,
+            "medianNsPerStep" : 857.09135
+          }
+        }
+      }
+    }
+  }
+}

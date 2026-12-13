@@ -1,0 +1,153 @@
+{
+  "mode" : "complexity",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : ".git",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:05.688Z",
+    "arguments" : [ ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "definition" : "McCabe cyclomatic complexity per method: 1 + if, for, for-each, while, do, catch, ?:, &&, ||, each case label (default excluded) and each switch guard. Units are methods with a body, constructors and compact constructors, plus lambdas in field initializers; lambdas inside a method count toward that method.",
+    "categoryRoots" : {
+      "baseline" : [ "implementations/baseline/src/main/java" ],
+      "patterns" : [ "implementations/patterns/src/main/java" ],
+      "shared" : [ "shared/contracts/src/main/java", "shared/simulators/src/main/java" ]
+    },
+    "categories" : {
+      "baseline" : {
+        "methods" : 35,
+        "total" : 85,
+        "max" : 9,
+        "mean" : 2.4285714285714284,
+        "median" : 2.0,
+        "distribution" : {
+          "1" : 14,
+          "2" : 10,
+          "3" : 3,
+          "4" : 5,
+          "6" : 1,
+          "7" : 1,
+          "9" : 1
+        },
+        "mostComplex" : [ {
+          "method" : "BaselineHome.expand(Map, List, List, Set, Expansion)",
+          "file" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+          "line" : 161,
+          "complexity" : 9
+        }, {
+          "method" : "BaselineHome.executeNestedScene(NestedSceneRequest)",
+          "file" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+          "line" : 132,
+          "complexity" : 7
+        }, {
+          "method" : "BaselineHome.validate(HomeCommand)",
+          "file" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+          "line" : 308,
+          "complexity" : 6
+        }, {
+          "method" : "BaselineHome.reportMotion(String, boolean)",
+          "file" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+          "line" : 69,
+          "complexity" : 4
+        }, {
+          "method" : "BaselineHome.reportTemperature(TemperatureReading)",
+          "file" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+          "line" : 87,
+          "complexity" : 4
+        } ]
+      },
+      "patterns" : {
+        "methods" : 83,
+        "total" : 140,
+        "max" : 6,
+        "mean" : 1.6867469879518073,
+        "median" : 1.0,
+        "distribution" : {
+          "1" : 53,
+          "2" : 17,
+          "3" : 6,
+          "4" : 3,
+          "5" : 1,
+          "6" : 3
+        },
+        "mostComplex" : [ {
+          "method" : "PatternsHome.validate(HomeCommand)",
+          "file" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/PatternsHome.java",
+          "line" : 218,
+          "complexity" : 6
+        }, {
+          "method" : "SceneCompiler.compile(List)",
+          "file" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/SceneCompiler.java",
+          "line" : 42,
+          "complexity" : 6
+        }, {
+          "method" : "SceneCompiler.compile(List, List, List)",
+          "file" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/SceneCompiler.java",
+          "line" : 72,
+          "complexity" : 6
+        }, {
+          "method" : "SceneCompiler.subscene(String, List, List)",
+          "file" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/SceneCompiler.java",
+          "line" : 105,
+          "complexity" : 5
+        }, {
+          "method" : "Household.changeRole(String, MemberRole)",
+          "file" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/Household.java",
+          "line" : 43,
+          "complexity" : 4
+        } ]
+      },
+      "shared" : {
+        "methods" : 64,
+        "total" : 109,
+        "max" : 7,
+        "mean" : 1.703125,
+        "median" : 1.0,
+        "distribution" : {
+          "1" : 45,
+          "2" : 6,
+          "3" : 5,
+          "4" : 5,
+          "5" : 2,
+          "7" : 1
+        },
+        "mostComplex" : [ {
+          "method" : "CommandResult.atPath(List)",
+          "file" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/CommandResult.java",
+          "line" : 84,
+          "complexity" : 7
+        }, {
+          "method" : "ContractChecks.requireSceneList(List)",
+          "file" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ContractChecks.java",
+          "line" : 42,
+          "complexity" : 5
+        }, {
+          "method" : "ContractChecks.requireTemperature(double)",
+          "file" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ContractChecks.java",
+          "line" : 64,
+          "complexity" : 5
+        }, {
+          "method" : "ContractChecks.requireSceneName(String)",
+          "file" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ContractChecks.java",
+          "line" : 36,
+          "complexity" : 4
+        }, {
+          "method" : "ContractChecks.requireTemperature(BigDecimal)",
+          "file" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/ContractChecks.java",
+          "line" : 74,
+          "complexity" : 4
+        } ]
+      }
+    }
+  }
+}

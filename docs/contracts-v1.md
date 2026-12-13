@@ -1,6 +1,6 @@
 # Contract REST v1 — funcționalități disponibile
 
-Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate și automatizarea temperaturii.
+Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate, automatizarea temperaturii și membrii casei.
 
 ## Cum pornim serverele
 
@@ -20,10 +20,13 @@ Primul server folosește patterns pe 127.0.0.1:8080; al doilea baseline pe 127.0
 | GET /api/v1/health | fără body | 200, `{"status":"UP"}` |
 | GET /api/v1/home | fără body | 200, HomeSnapshot |
 | POST /api/v1/commands | Command | 200, ExecutionResponse |
-| POST /api/v1/scenes/execute | SceneRequest | 200, ExecutionResponse |
+| POST /api/v1/scenes/execute | SceneRequest sau [NestedSceneRequest](contracts-sprint-2.md#scene-imbricate) | 200, ExecutionResponse |
 | POST /api/v1/sensors/motion | MotionReading | 200, ExecutionResponse |
 | POST /api/v1/automation/temperature-mode | [Selecție Confort/Eco](contracts-sprint-2.md#automatizarea-temperaturii) | 200, TemperatureModeResponse |
 | POST /api/v1/sensors/temperature | [Citire de temperatură](contracts-sprint-2.md#automatizarea-temperaturii) | 200, ExecutionResponse (0–1 comenzi executate) |
+| GET / POST /api/v1/household/members | [Membrii casei](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MembersResponse |
+| GET / PUT / DELETE /api/v1/household/members/{name} | [Membru după nume](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MemberResponse / MembersResponse |
+| POST /api/v1/household/owner | [Transfer proprietar](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MembersResponse |
 
 POST folosește Content-Type: application/json. OpenAPI este versionat în `server/src/main/resources/static/openapi.yaml` și servit la `/openapi.yaml`.
 Contractul Sprintului 2 descrie și [scenariile imbricate](contracts-sprint-2.md#scene-imbricate) și [endpointurile pentru membrii casei](contracts-sprint-2.md#membrii-casei).
@@ -52,7 +55,7 @@ Contractul Sprintului 2 descrie și [scenariile imbricate](contracts-sprint-2.md
 {"name":"leave-home","commands":[{"type":"set-light-power","deviceId":"living-light","power":false},{"type":"set-target-temperature","deviceId":"living-thermostat","temperature":18}]}
 ```
 
-name este string nenul, neblank, de maximum 64 de unități UTF-16 (String.length), păstrat exact. commands conține **1–50** de comenzi nenule, fără scenarii în interior. Nu există registru, creare sau salvare de scenarii în S1: trimitem lista și o executăm.
+name este string nenul, neblank, de maximum 64 de unități UTF-16 (String.length), păstrat exact. Pentru forma plată, commands conține **1–50** de comenzi nenule, fără scenarii în interior; forma extinsă cu definiții locale `scenes` și localizare prin `commandPath` este descrisă în [contractul Sprintului 2](contracts-sprint-2.md#scene-imbricate). Nu există registru persistent sau salvare de scenarii între cereri: trimitem cererea și o executăm.
 
 Ordinea este cea din listă; două setări ale aceluiași dispozitiv sunt permise, ultima rămâne în stare. Verificăm întâi forma/valorile tuturor comenzilor la granița HTTP, apoi existența și compatibilitatea dispozitivelor în engine pentru TOATĂ lista, înainte de execuție. Returnăm prima eroare din fiecare etapă, de la stânga la dreapta; o eroare de formă poate preceda o eroare de inventar dintr-o comandă anterioară.
 
@@ -138,4 +141,4 @@ Ordinea la comandă: JSON → obiect/type → câmpuri obligatorii/permise → t
 
 HomeSession serializează accesul la engine pentru comenzi, scenarii și citiri; snapshot-ul răspunsului se capturează sub același lock. Politica este identică pentru ambele variante. Ordinea cererilor concurente nu este garantată; nu există tranzacții între requests sau retry automat. Benchmark-ul principal compară engines direct, separat de HTTP/Spring.
 
-CORS permite implicit origin-urile http://localhost:5173 și http://localhost:3000, metode GET/POST/OPTIONS, header Content-Type, fără credentials. Se configurează prin smart-home.cors.allowed-origins. React nu este implementat și nu este necesar pentru S1. Serverul ascultă implicit numai pe 127.0.0.1; nu include autentificare.
+CORS permite implicit origin-urile http://localhost:5173 și http://localhost:3000, metode GET/POST/PUT/DELETE/OPTIONS, headere Content-Type și X-Member, fără credentials. Se configurează prin smart-home.cors.allowed-origins. React nu este implementat și nu este necesar pentru S1–S2. Serverul ascultă implicit numai pe 127.0.0.1; nu include autentificare.

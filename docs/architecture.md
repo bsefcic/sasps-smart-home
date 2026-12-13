@@ -72,7 +72,7 @@ Structura este modulară, cu straturi și o interfață de intrare `SmartHome`. 
 | `app` | Demo CLI opțional | Nu este necesar pentru clientul web |
 | `acceptance-tests` | Aceleași teste core pentru ambele engines; fixtures comune | Verifică echivalența comportamentală |
 | `server/src/test` | Aceleași cazuri HTTP pe servere reale baseline/patterns | Verifică și transportul, validarea și concurența |
-| `benchmarks`, `experiments` | Zone rezervate măsurătorilor și experimentelor AI | Runner-ele sunt muncă planificată, nu funcționalitate existentă |
+| `benchmarks`, `experiments` | Runner-ele `S2-06`/`S2-08` (LOC, complexitate McCabe, diff Git, runtime) și izolarea/grader-ul AI `S2-07` | Separat de serverul Spring; rezultatele finale S3 rămân de consolidat |
 
 Ambele engines depind de contracts și simulators. Modulul server depinde de ambele engines pentru a-l putea selecta pe cel configurat. Engines nu depind de server și nu se importă reciproc.
 
@@ -222,8 +222,9 @@ Pentru o decizie nouă, actualizați contextul, alegerea și consecințele în a
 
 Mai întâi verificăm aceleași comportamente în ambele engines cu suita comună. Apoi verificăm prin HTTP că transportul respectă contractul. Abia după echivalență interpretăm diferențele de metrici.
 
-- **S1:** LOC raportat separat pentru engines, comun și teste; workload direct identic, warm-up și rulări repetate. Runner-ul se implementează în #9.
-- **S2–S3:** extensie funcțională identică, model/prompt/buget controlate, workspace-uri izolate, teste externe și reset între rulări. Înregistrăm corectitudinea, timpul, tokenii reali disponibili și diff-ul.
+- **S1:** LOC raportat separat pentru engines, comun și teste; workload direct identic, warm-up și rulări repetate (`S1-08`).
+- **S2:** complexitate ciclomatică McCabe și diff structural pe extensii (`S2-08`), ciclul S2 de 9 operații (`S2-06`) și pilot AI izolat pe `toggle-light` (`S2-07`), documentate în [nota de progres S2](progress-sprint-2.md).
+- **S3:** extensii funcționale identice (rezervate evaluării), model/prompt/buget controlate, workspace-uri izolate, teste externe și reset între rulări. Înregistrăm corectitudinea, timpul, tokenii reali disponibili și diff-ul.
 - Latența Spring/HTTP se raportează separat. Mai multe clase sau mai puține linii nu demonstrează singure calitate; rezultatele se interpretează cu compromisurile arhitecturale.
 
 Metoda completă și limitele sunt în [evaluare](evaluation.md). Niciun rezultat experimental nu este presupus de această arhitectură.

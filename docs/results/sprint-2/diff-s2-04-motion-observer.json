@@ -1,0 +1,154 @@
+{
+  "mode" : "diff",
+  "provenance" : {
+    "commitSha" : "a4e2c12d983b7a72649082e9591e257a3e22ffc6",
+    "commitShaSource" : ".git",
+    "commitDirty" : false,
+    "timestampUtc" : "2026-12-13T13:05:26.753Z",
+    "arguments" : [ "diff", "e9edcf2" ],
+    "reproduceCommands" : [ "git checkout a4e2c12d983b7a72649082e9591e257a3e22ffc6", "./mvnw clean verify", "java -jar benchmarks/target/smart-home-benchmarks.jar diff e9edcf2" ],
+    "mavenVersion" : "3.9.11",
+    "javaVersion" : "21.0.13.1",
+    "javaVendor" : "Eclipse Adoptium",
+    "javaVmName" : "OpenJDK 64-Bit Server VM",
+    "osName" : "Windows 11",
+    "osVersion" : "10.0",
+    "osArch" : "amd64",
+    "availableProcessors" : 16
+  },
+  "results" : {
+    "definition" : "git diff --numstat/--name-status with rename detection (-M), limited to .java files in the LOC source folders. Modified = M, R, T; added = A, C (and untracked files in working-tree mode); deleted = D. Lines are raw git line counts (comments and blank lines included). Before/after metrics (LOC, methods, mean and max complexity per method) are the loc and complexity measures on the base tree and on the target tree (the files on disk in working-tree mode); the same numbers come from checking out each side and running the loc and complexity modes.",
+    "target" : "e9edcf2ce34ccc724322d75fb4072f32d772873d",
+    "targetSubject" : "[s2-04] Observer: aprinde lumina la detectarea miscarii (#25)",
+    "base" : "bb093b78126abb779b291ea95fcb187be6fa38e7",
+    "baseReason" : "parent of e9edcf2",
+    "categoryGlobs" : {
+      "baseline" : "implementations/baseline/src/main/java/**/*.java",
+      "patterns" : "implementations/patterns/src/main/java/**/*.java",
+      "shared" : "shared/*/src/main/java/**/*.java"
+    },
+    "gitCommands" : [ "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --name-status bb093b78126abb779b291ea95fcb187be6fa38e7 e9edcf2ce34ccc724322d75fb4072f32d772873d -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'", "git -c core.quotepath=false diff --no-color --no-ext-diff --no-textconv -M -z --numstat bb093b78126abb779b291ea95fcb187be6fa38e7 e9edcf2ce34ccc724322d75fb4072f32d772873d -- ':(glob)implementations/baseline/src/main/java/**/*.java' ':(glob)implementations/patterns/src/main/java/**/*.java' ':(glob)shared/*/src/main/java/**/*.java'" ],
+    "categories" : {
+      "baseline" : {
+        "modified" : 1,
+        "added" : 0,
+        "deleted" : 0,
+        "linesAdded" : 19,
+        "linesDeleted" : 0
+      },
+      "patterns" : {
+        "modified" : 1,
+        "added" : 3,
+        "deleted" : 0,
+        "linesAdded" : 73,
+        "linesDeleted" : 0
+      },
+      "shared" : {
+        "modified" : 1,
+        "added" : 0,
+        "deleted" : 0,
+        "linesAdded" : 2,
+        "linesDeleted" : 0
+      }
+    },
+    "metrics" : {
+      "baseline" : {
+        "before" : {
+          "codeLines" : 217,
+          "methods" : 19,
+          "meanComplexity" : 2.5789473684210527,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 233,
+          "methods" : 20,
+          "meanComplexity" : 2.65,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 16,
+          "methods" : 1,
+          "meanComplexity" : 0.07105263157894726,
+          "maxComplexity" : 0
+        }
+      },
+      "patterns" : {
+        "before" : {
+          "codeLines" : 381,
+          "methods" : 41,
+          "meanComplexity" : 1.7073170731707317,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 440,
+          "methods" : 49,
+          "meanComplexity" : 1.6734693877551021,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 59,
+          "methods" : 8,
+          "meanComplexity" : -0.03384768541562955,
+          "maxComplexity" : 0
+        }
+      },
+      "shared" : {
+        "before" : {
+          "codeLines" : 176,
+          "methods" : 25,
+          "meanComplexity" : 1.76,
+          "maxComplexity" : 8
+        },
+        "after" : {
+          "codeLines" : 177,
+          "methods" : 25,
+          "meanComplexity" : 1.76,
+          "maxComplexity" : 8
+        },
+        "change" : {
+          "codeLines" : 1,
+          "methods" : 0,
+          "meanComplexity" : 0.0,
+          "maxComplexity" : 0
+        }
+      }
+    },
+    "files" : [ {
+      "path" : "implementations/baseline/src/main/java/ro/upb/sasps/smarthome/baseline/BaselineHome.java",
+      "category" : "baseline",
+      "status" : "M",
+      "linesAdded" : 19,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/MotionLightAutomation.java",
+      "category" : "patterns",
+      "status" : "A",
+      "linesAdded" : 16,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/MotionListener.java",
+      "category" : "patterns",
+      "status" : "A",
+      "linesAdded" : 5,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/MotionSensor.java",
+      "category" : "patterns",
+      "status" : "A",
+      "linesAdded" : 37,
+      "linesDeleted" : 0
+    }, {
+      "path" : "implementations/patterns/src/main/java/ro/upb/sasps/smarthome/patterns/PatternsHome.java",
+      "category" : "patterns",
+      "status" : "M",
+      "linesAdded" : 15,
+      "linesDeleted" : 0
+    }, {
+      "path" : "shared/contracts/src/main/java/ro/upb/sasps/smarthome/contracts/SmartHome.java",
+      "category" : "shared",
+      "status" : "M",
+      "linesAdded" : 2,
+      "linesDeleted" : 0
+    } ]
+  }
+}
