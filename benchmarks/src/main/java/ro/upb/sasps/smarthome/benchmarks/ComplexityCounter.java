@@ -25,11 +25,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 
 /**
@@ -49,12 +52,17 @@ public final class ComplexityCounter {
 
   public record MethodComplexity(String method, String file, int line, int complexity) {}
 
+  /**
+   * Summary of one category. {@code distribution} maps each complexity value to how many methods
+   * have it, in ascending order of complexity.
+   */
   public record CategoryComplexity(
       int methods,
       int total,
       int max,
       double mean,
       double median,
+      SortedMap<Integer, Integer> distribution,
       List<MethodComplexity> mostComplex) {}
 
   public record ComplexityReport(
@@ -102,7 +110,11 @@ public final class ComplexityCounter {
 
   static CategoryComplexity summarize(List<MethodComplexity> methods) {
     if (methods.isEmpty()) {
-      return new CategoryComplexity(0, 0, 0, 0, 0, List.of());
+      return new CategoryComplexity(0, 0, 0, 0, 0, new TreeMap<>(), List.of());
+    }
+    SortedMap<Integer, Integer> distribution = new TreeMap<>();
+    for (MethodComplexity method : methods) {
+      distribution.merge(method.complexity(), 1, Integer::sum);
     }
     List<MethodComplexity> sorted =
         methods.stream()
@@ -120,6 +132,7 @@ public final class ComplexityCounter {
         sorted.get(0).complexity(),
         (double) total / methods.size(),
         stats.median(),
+        Collections.unmodifiableSortedMap(distribution),
         sorted.subList(0, Math.min(TOP, sorted.size())));
   }
 

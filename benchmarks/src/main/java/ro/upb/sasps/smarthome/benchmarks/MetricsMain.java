@@ -110,7 +110,7 @@ public final class MetricsMain {
       throws IOException {
     // Source metrics describe the checkout; runtime describes the code built into the JAR.
     Provenance provenance =
-        "runtime".equals(mode) ? Provenance.forRuntime(args) : Provenance.forLoc(root, args);
+        "runtime".equals(mode) ? Provenance.forRuntime(args) : Provenance.forStatic(root, args);
     Object results;
     String diffFile = null;
     if ("loc".equals(mode)) {

@@ -5,7 +5,7 @@ Output-ul temporar este ignorat în `output/`.
 Rularea măsoară, pentru ambele engines (`baseline` și `patterns`):
 
 - **LOC** (`loc`): numărul de linii de cod din `implementations/baseline`, `implementations/patterns` și `shared/*`, adică linii fizice din fișierele `.java` care conțin cod în afara comentariilor. Liniile goale și cele doar cu comentarii nu se numără.
-- **Complexitatea ciclomatică** (`complexity`): complexitatea McCabe pentru fiecare metodă, pe aceleași categorii ca LOC. Se raportează numărul de metode, totalul, media, mediana, maximul și cele mai complexe 5 metode.
+- **Complexitatea ciclomatică** (`complexity`): complexitatea McCabe pentru fiecare metodă, pe aceleași categorii ca LOC. Se raportează numărul de metode, totalul, media, mediana, maximul, distribuția (câte metode au fiecare valoare de complexitate) și cele mai complexe 5 metode. Distribuția și top 5 apar doar în JSON, consola rămâne concisă.
 - **Diff-ul din Git** (`diff`): fișierele modificate, adăugate și șterse, plus liniile adăugate și șterse, pe aceleași categorii ca LOC, plus, înainte și după (cu diferența): LOC, numărul de metode, complexitatea medie și maximă pe metodă. `diff <commit>` compară commitul cu primul său părinte (de exemplu, commitul unei extensii din S2 cu `main` de dinainte). `diff` fără commit compară directorul de lucru, inclusiv modificările necomise și fișierele noi, cu punctul de ramificare din `main`. Nu rulează implicit.
 - **Timpul de execuție** (`runtime`): durata apelurilor directe către engine, pentru patru workloads. Pentru fiecare se raportează timpii bruți ai fiecărei runde, mediana, minimul și maximul (ms), plus mediana per pas (ns/comandă, ns/scenă sau ns/ciclu).
 
@@ -160,7 +160,7 @@ Teste (`src/test/java/ro/upb/sasps/smarthome/benchmarks/`):
 | Fișier | Descriere |
 | --- | --- |
 | `StatsTest.java` | Verifică mediana pentru un număr impar și par de valori, plus minimul și maximul. |
-| `ComplexityCounterTest.java` | Măsoară un fișier Java fictiv, fix, cu valori numărate manual. |
+| `ComplexityCounterTest.java` | Măsoară un fișier Java fictiv, fix, cu valori numărate manual. Verifică `summarize()` pe o categorie goală și pe seturi cu număr impar și par de metode: total, medie, mediană, maxim, distribuție și top 5 (ordinea la egalitate și tăierea la 5). |
 | `DiffCounterTest.java` | Grupează pe categorii o ieșire `git diff` fictivă, fixă (modificat, adăugat, redenumit, șters, nou necomis). |
 | `LocCounterTest.java` | Numără liniile unui fișier Java fictiv, fix, cu comentarii, linii goale și un string care conține `//`; se așteaptă 6 linii de cod. |
 | `HomeCycleTest.java` | Pe ambele engines: ciclul dă rezultatele așteptate, revine în starea inițială și eșuează când o operație nu are efect. |

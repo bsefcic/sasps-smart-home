@@ -58,11 +58,11 @@ public record Provenance(
   }
 
   /**
-   * For loc, complexity and diff: HEAD of the checkout being measured, read from its .git
-   * directory, and whether the measured source folders differ from it. Recorded as unknown if HEAD
-   * cannot be read.
+   * For the static measurements (loc, complexity and diff), which read source files rather than run
+   * code: HEAD of the checkout being measured, read from its .git directory, and whether the
+   * measured source folders differ from it. Recorded as unknown if HEAD cannot be read.
    */
-  public static Provenance forLoc(Path repositoryRoot, List<String> arguments) {
+  public static Provenance forStatic(Path repositoryRoot, List<String> arguments) {
     Optional<String> head = readCommitSha(repositoryRoot);
     return head.isPresent()
         ? of(head.get(), ".git", sourcesDirty(repositoryRoot), arguments)
