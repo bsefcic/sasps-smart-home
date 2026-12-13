@@ -25,6 +25,20 @@ public final class LocCounter {
   public static final String PATTERNS = "patterns";
   public static final String SHARED = "shared";
 
+  static final Map<String, String> SOURCE_GLOBS =
+      Map.of(
+          BASELINE, "implementations/baseline/src/main/java/**/*.java",
+          PATTERNS, "implementations/patterns/src/main/java/**/*.java",
+          SHARED, "shared/*/src/main/java/**/*.java");
+
+  /** The categories in report order. */
+  static final List<String> CATEGORIES = List.of(BASELINE, PATTERNS, SHARED);
+
+  /** {@link #SOURCE_GLOBS} in report order, as git pathspecs. */
+  static List<String> sourcePathspecs() {
+    return CATEGORIES.stream().map(category -> ":(glob)" + SOURCE_GLOBS.get(category)).toList();
+  }
+
   public record CategoryCount(long files, long codeLines) {}
 
   /** categoryRoots lists the repository-relative source folders actually walked per category. */
@@ -97,7 +111,7 @@ public final class LocCounter {
     return dir;
   }
 
-  private static List<Path> javaFiles(Path sourceRoot) throws IOException {
+  static List<Path> javaFiles(Path sourceRoot) throws IOException {
     try (Stream<Path> paths = Files.walk(sourceRoot)) {
       return paths
           .filter(Files::isRegularFile)
