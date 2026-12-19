@@ -1,6 +1,6 @@
 # Contract REST v1 — funcționalități disponibile
 
-Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate, automatizarea temperaturii și membrii casei.
+Acesta este contractul comun baseline/patterns. Include cererile Sprintului 1 și extensiile pentru Vendor B și mișcare. [Contractul pentru Sprintul 2](contracts-sprint-2.md) descrie scenele imbricate, automatizarea temperaturii și membrii casei, iar [contractul pentru Sprintul 3](contracts-sprint-3.md) descrie arbitrajul automatizărilor contradictorii (`S3-07`).
 
 ## Cum pornim serverele
 
@@ -24,6 +24,8 @@ Primul server folosește patterns pe 127.0.0.1:8080; al doilea baseline pe 127.0
 | POST /api/v1/sensors/motion | MotionReading | 200, ExecutionResponse |
 | POST /api/v1/automation/temperature-mode | [Selecție Confort/Eco](contracts-sprint-2.md#automatizarea-temperaturii) | 200, TemperatureModeResponse |
 | POST /api/v1/sensors/temperature | [Citire de temperatură](contracts-sprint-2.md#automatizarea-temperaturii) | 200, ExecutionResponse (0–1 comenzi executate) |
+| POST /api/v1/sensors/window | [Senzor de fereastră (`SAFETY`)](contracts-sprint-3.md#1-senzor-de-fereastră-post-apiv1sensorswindow) | 200, ExecutionResponse (0–1 comenzi executate) |
+| POST /api/v1/automation/quiet-mode | [Mod liniște (`RESTRICTION`)](contracts-sprint-3.md#2-mod-liniște-post-apiv1automationquiet-mode) | 200, QuietModeResponse |
 | GET / POST /api/v1/household/members | [Membrii casei](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MembersResponse |
 | GET / PUT / DELETE /api/v1/household/members/{name} | [Membru după nume](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MemberResponse / MembersResponse |
 | POST /api/v1/household/owner | [Transfer proprietar](contracts-sprint-2.md#membrii-casei) (`X-Member`) | 200, MembersResponse |

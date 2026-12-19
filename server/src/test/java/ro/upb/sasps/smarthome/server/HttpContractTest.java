@@ -34,6 +34,8 @@ import org.springframework.core.io.ClassPathResource;
 abstract class HttpContractTest {
   private static final String TEMPERATURE_MODE_PATH = "/automation/temperature-mode";
   private static final String TEMPERATURE_READING_PATH = "/sensors/temperature";
+  private static final String WINDOW_READING_PATH = "/sensors/window";
+  private static final String QUIET_MODE_PATH = "/automation/quiet-mode";
 
   @LocalServerPort int port;
   @Autowired ObjectMapper mapper;
@@ -46,6 +48,70 @@ abstract class HttpContractTest {
     assertEquals(200, post("/commands", temperature("living-thermostat", 20)).statusCode());
     assertEquals(200, post("/commands", temperature("bedroom-thermostat", 20)).statusCode());
     assertEquals(200, post("/sensors/motion", motion("living-motion", false)).statusCode());
+    assertEquals(
+        200,
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"living-window\",\"open\":false}").statusCode());
+    assertEquals(200, post(QUIET_MODE_PATH, "{\"enabled\":false}").statusCode());
+    assertEquals(200, post(TEMPERATURE_MODE_PATH, "{\"mode\":\"comfort\"}").statusCode());
+  }
+
+  @Test
+  void windowSafetyAndQuietModeSuppressConflictingAutomations() throws Exception {
+    HttpResponse<String> opened =
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"living-window\",\"open\":true}");
+    assertEquals(200, opened.statusCode(), opened.body());
+    assertEquals(1, json(opened).get("executedCommands").intValue());
+    assertEquals(
+        10.0,
+        device(json(opened).get("snapshot"), "living-thermostat")
+            .get("targetTemperature")
+            .doubleValue());
+
+    // Repeated open reading does not re-execute the command.
+    HttpResponse<String> repeatedOpen =
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"living-window\",\"open\":true}");
+    assertEquals(200, repeatedOpen.statusCode(), repeatedOpen.body());
+    assertEquals(0, json(repeatedOpen).get("executedCommands").intValue());
+
+    // Temperature reading is suppressed while window is open.
+    assertTemperatureReading("16.0", 0, 10.0);
+
+    // Invalid window and quiet-mode requests preserve constraints and state.
+    assertError(
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"living-window\",\"open\":\"true\"}"),
+        400,
+        "INVALID_REQUEST");
+    assertError(
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"missing\",\"open\":false}"),
+        404,
+        "UNKNOWN_DEVICE");
+    assertError(post(QUIET_MODE_PATH, "{\"enabled\":\"yes\"}"), 400, "INVALID_REQUEST");
+    assertTemperatureReading("16.0", 0, 10.0);
+
+    // Closing the window releases SAFETY; temperature automation runs again.
+    HttpResponse<String> closed =
+        post(WINDOW_READING_PATH, "{\"sensorId\":\"living-window\",\"open\":false}");
+    assertEquals(200, closed.statusCode(), closed.body());
+    assertEquals(0, json(closed).get("executedCommands").intValue());
+    assertTemperatureReading("16.0", 1, 22.0);
+
+    // Quiet mode suppresses motion light automation until disabled.
+    HttpResponse<String> quietOn = post(QUIET_MODE_PATH, "{\"enabled\":true}");
+    assertEquals(200, quietOn.statusCode(), quietOn.body());
+    assertTrue(json(quietOn).get("enabled").booleanValue());
+    HttpResponse<String> motionInQuiet = post("/sensors/motion", motion("living-motion", true));
+    assertEquals(200, motionInQuiet.statusCode(), motionInQuiet.body());
+    assertFalse(
+        device(json(motionInQuiet).get("snapshot"), "living-light").get("power").booleanValue());
+
+    assertEquals(200, post("/sensors/motion", motion("living-motion", false)).statusCode());
+    HttpResponse<String> quietOff = post(QUIET_MODE_PATH, "{\"enabled\":false}");
+    assertEquals(200, quietOff.statusCode(), quietOff.body());
+    assertFalse(json(quietOff).get("enabled").booleanValue());
+    HttpResponse<String> motionAfterQuiet = post("/sensors/motion", motion("living-motion", true));
+    assertEquals(200, motionAfterQuiet.statusCode(), motionAfterQuiet.body());
+    assertTrue(
+        device(json(motionAfterQuiet).get("snapshot"), "living-light").get("power").booleanValue());
   }
 
   @Test

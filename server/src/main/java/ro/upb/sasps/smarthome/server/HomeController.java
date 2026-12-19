@@ -50,6 +50,16 @@ public final class HomeController {
     return session.reportTemperature(mapper.temperatureReading(body));
   }
 
+  @PostMapping(value = "/sensors/window", consumes = "application/json")
+  public ExecutionResponse reportWindow(@RequestBody JsonNode body) {
+    return session.reportWindow(mapper.windowReading(body));
+  }
+
+  @PostMapping(value = "/automation/quiet-mode", consumes = "application/json")
+  public QuietModeResponse selectQuietMode(@RequestBody JsonNode body) {
+    return session.selectQuietMode(mapper.quietMode(body));
+  }
+
   @PostMapping(value = "/scenes/execute", consumes = "application/json")
   public ExecutionResponse executeScene(@RequestBody JsonNode body) {
     if (mapper.isNestedScene(body)) {
