@@ -1,6 +1,6 @@
 # Smart Home — SASPS
 
-Simulator de casă inteligentă în **Java 21 și Spring Boot**, cu două engines echivalente: **baseline** (control direct) și **patterns** (Command, Adapter, Composite, Observer, Strategy și Proxy). Spring este o interfață comună peste engines, nu parte din logica de design comparată.
+Simulator de casă inteligentă în **Java 21 și Spring Boot**, cu două engines echivalente: **baseline** (control direct) și **patterns** (Command, Adapter, Composite, Observer, Strategy, Proxy și Mediator). Spring este o interfață comună peste engines, nu parte din logica de design comparată.
 
 **Nou în echipă?** Începe cu [ghidul de arhitectură și diagramele](docs/architecture.md): explică scopul comparației, structura aplicației, fluxul unei comenzi și diferența dintre starter și ținta S1. Apoi citește [contractul v1](docs/contracts-v1.md) și [taskurile explicate pas cu pas](docs/tasks-sprint-1.md). Contractele sunt deja decise.
 
@@ -68,6 +68,8 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/v1/commands -Conte
 
 **S2-10 implementat:** membrii casei se gestionează prin `/api/v1/household/members` și `/api/v1/household/owner`, în ambele engines. Membrul care face cererea se trimite în header-ul `X-Member`; orice membru citește lista, iar doar proprietarul o modifică și transferă rolul `owner`. Fiecare casă are propriii membri, fără Singleton. Vezi [contractul S2](docs/contracts-sprint-2.md#membrii-casei).
 
+**S3-07 implementat:** automatizările contradictorii pe același dispozitiv sunt arbitrate determinist prin priorități (`SAFETY > RESTRICTION > AUTOMATION`): fereastra deschisă (`POST /api/v1/sensors/window`) suprimă încălzirea `Confort`/`Eco` pe `living-thermostat`, iar modul liniște (`POST /api/v1/automation/quiet-mode`) suprimă aprinderea `living-light` la mișcare (`AutomationMediator` în patterns, verificări directe în baseline). Vezi [contractul S3](docs/contracts-sprint-3.md) și [exemplele REST S3](docs/http/smart-home-sprint-3.http).
+
 React nu este implementat și nu este necesar pentru S1–S2. Îl putem conecta ulterior la API; origin-urile implicite permise sunt http://localhost:5173 și http://localhost:3000. Nu sunt necesare hardware, baze de date, Docker sau chei API.
 
 ## Module
@@ -106,6 +108,7 @@ Pe Windows înlocuiește ./mvnw cu `.\mvnw.cmd`. CI verifică și pornirea JAR-u
 
 - [Contract v1 pentru API-ul disponibil](docs/contracts-v1.md)
 - [Contractul REST pentru Sprintul 2](docs/contracts-sprint-2.md)
+- [Contractul REST pentru Sprintul 3 (S3-07)](docs/contracts-sprint-3.md)
 - [Taskuri S1 cu pași și rezultate așteptate](docs/tasks-sprint-1.md)
 - [Scope](docs/scope.md) și [plan/calendar](docs/plan.md)
 - [Demo S2](docs/demo-sprint-2.md), [notă de progres S2](docs/progress-sprint-2.md) și [rezultate Sprint 2](docs/results/sprint-2/loc.json)

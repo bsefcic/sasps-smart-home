@@ -32,6 +32,8 @@ import ro.upb.sasps.smarthome.contracts.TemperatureMode;
 import ro.upb.sasps.smarthome.contracts.TemperatureReading;
 import ro.upb.sasps.smarthome.contracts.TemperatureResult;
 import ro.upb.sasps.smarthome.contracts.ThermostatSnapshot;
+import ro.upb.sasps.smarthome.contracts.WindowReading;
+import ro.upb.sasps.smarthome.contracts.WindowResult;
 import ro.upb.sasps.smarthome.simulators.VendorALight;
 import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
 import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
@@ -43,6 +45,8 @@ public final class BaselineHome implements SmartHome {
   private static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
   private static final String LIVING_MOTION_SENSOR_ID = "living-motion";
   private static final String LIVING_TEMPERATURE_SENSOR_ID = "living-temperature";
+  private static final String LIVING_WINDOW_SENSOR_ID = "living-window";
+  private static final double WINDOW_SAFETY_TEMPERATURE = 10.0;
 
   private final Map<String, VendorALight> lights = new LinkedHashMap<>();
 
@@ -57,6 +61,8 @@ public final class BaselineHome implements SmartHome {
   private final Household household = new Household();
 
   private TemperatureMode temperatureMode = TemperatureMode.COMFORT;
+  private boolean livingWindowOpen;
+  private boolean quietMode;
 
   public BaselineHome() {
     lights.put(LIVING_LIGHT_ID, new VendorALight(LIVING_LIGHT_ID));
@@ -73,7 +79,7 @@ public final class BaselineHome implements SmartHome {
     }
     boolean started = motion && !motionReadings.get(sensorId);
     motionReadings.put(sensorId, motion);
-    if (started) {
+    if (started && !quietMode) {
       lights.get(motionSensorLights.get(sensorId)).setPower(VendorALight.Power.ENABLED);
     }
     return CommandResult.success();
@@ -97,11 +103,31 @@ public final class BaselineHome implements SmartHome {
 
   private TemperatureResult regulateTemperature(
       double temperature, double threshold, double target) {
-    if (temperature >= threshold) {
+    if (livingWindowOpen || temperature >= threshold) {
       return TemperatureResult.success(0);
     }
     apply(new SetTargetTemperature(LIVING_THERMOSTAT_ID, target));
     return TemperatureResult.success(1);
+  }
+
+  @Override
+  public WindowResult reportWindow(WindowReading reading) {
+    Objects.requireNonNull(reading, "reading");
+    if (!LIVING_WINDOW_SENSOR_ID.equals(reading.sensorId())) {
+      return WindowResult.failure(CommandResult.unknownDevice(reading.sensorId()));
+    }
+    boolean opened = reading.open() && !livingWindowOpen;
+    livingWindowOpen = reading.open();
+    if (opened) {
+      apply(new SetTargetTemperature(LIVING_THERMOSTAT_ID, WINDOW_SAFETY_TEMPERATURE));
+      return WindowResult.success(1);
+    }
+    return WindowResult.success(0);
+  }
+
+  @Override
+  public void selectQuietMode(boolean enabled) {
+    quietMode = enabled;
   }
 
   @Override
