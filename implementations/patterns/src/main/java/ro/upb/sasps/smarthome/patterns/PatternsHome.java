@@ -26,6 +26,8 @@ import ro.upb.sasps.smarthome.contracts.TemperatureMode;
 import ro.upb.sasps.smarthome.contracts.TemperatureReading;
 import ro.upb.sasps.smarthome.contracts.TemperatureResult;
 import ro.upb.sasps.smarthome.contracts.ThermostatSnapshot;
+import ro.upb.sasps.smarthome.contracts.WindowReading;
+import ro.upb.sasps.smarthome.contracts.WindowResult;
 import ro.upb.sasps.smarthome.simulators.VendorALight;
 import ro.upb.sasps.smarthome.simulators.VendorAThermostat;
 import ro.upb.sasps.smarthome.simulators.VendorBThermostat;
@@ -36,6 +38,7 @@ public final class PatternsHome implements SmartHome {
   private static final String BEDROOM_THERMOSTAT_ID = "bedroom-thermostat";
   private static final String LIVING_MOTION_SENSOR_ID = "living-motion";
   private static final String LIVING_TEMPERATURE_SENSOR_ID = "living-temperature";
+  private static final String LIVING_WINDOW_SENSOR_ID = "living-window";
 
   private final Map<String, Light> lights = new LinkedHashMap<>();
 
@@ -45,9 +48,12 @@ public final class PatternsHome implements SmartHome {
 
   private final Household household = new Household();
 
+  private final AutomationMediator mediator = new AutomationMediator();
   private final TemperatureSensor temperatureSensor =
       new TemperatureSensor(LIVING_TEMPERATURE_SENSOR_ID);
+  private final WindowSensor windowSensor = new WindowSensor(LIVING_WINDOW_SENSOR_ID);
   private final TemperatureAutomation temperatureAutomation;
+  private final QuietModeRestriction quietModeRestriction;
 
   public PatternsHome() {
     Light light = new VendorALightAdapter(new VendorALight(LIVING_LIGHT_ID));
@@ -59,10 +65,12 @@ public final class PatternsHome implements SmartHome {
         BEDROOM_THERMOSTAT_ID,
         new VendorBThermostatAdapter(new VendorBThermostat(BEDROOM_THERMOSTAT_ID)));
     MotionSensor sensor = new MotionSensor(LIVING_MOTION_SENSOR_ID);
-    sensor.subscribe(new MotionLightAutomation(light));
+    sensor.subscribe(new MotionLightAutomation(light, mediator));
     motionSensors.put(LIVING_MOTION_SENSOR_ID, sensor);
-    temperatureAutomation = new TemperatureAutomation(livingThermostat);
+    temperatureAutomation = new TemperatureAutomation(livingThermostat, mediator);
     temperatureSensor.subscribe(temperatureAutomation);
+    windowSensor.subscribe(new WindowSafetyAutomation(livingThermostat, mediator));
+    quietModeRestriction = new QuietModeRestriction(LIVING_LIGHT_ID, mediator);
   }
 
   @Override
@@ -86,6 +94,19 @@ public final class PatternsHome implements SmartHome {
       return TemperatureResult.failure(CommandResult.unknownDevice(reading.sensorId()));
     }
     return TemperatureResult.success(temperatureSensor.report(reading.temperature()));
+  }
+
+  @Override
+  public WindowResult reportWindow(WindowReading reading) {
+    if (!windowSensor.id().equals(reading.sensorId())) {
+      return WindowResult.failure(CommandResult.unknownDevice(reading.sensorId()));
+    }
+    return WindowResult.success(windowSensor.report(reading.open()));
+  }
+
+  @Override
+  public void selectQuietMode(boolean enabled) {
+    quietModeRestriction.setEnabled(enabled);
   }
 
   @Override

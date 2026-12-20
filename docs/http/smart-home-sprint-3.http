@@ -1,0 +1,82 @@
+# Cazuri de acceptare pentru S3-07 — Automatizări contradictorii (Mediator)
+# Folosește aceleași date în ambele variante.
+# Pornește cu sesiuni curate pe :8080 (patterns) și :8081 (baseline).
+@baseUrl = http://127.0.0.1:8080
+
+### Fereastra se deschide (SAFETY) — 200, executedCommands=1, living-thermostat la 10.0
+POST {{baseUrl}}/api/v1/sensors/window
+Content-Type: application/json
+
+{"sensorId":"living-window","open":true}
+
+### Temperatură scăzută cât timp fereastra e deschisă — 200, executedCommands=0, rămâne la 10.0
+POST {{baseUrl}}/api/v1/sensors/temperature
+Content-Type: application/json
+
+{"sensorId":"living-temperature","temperature":16.0}
+
+### Fereastră repetat deschisă — 200, executedCommands=0, rămâne la 10.0
+POST {{baseUrl}}/api/v1/sensors/window
+Content-Type: application/json
+
+{"sensorId":"living-window","open":true}
+
+### Fereastra se închide (eliberează SAFETY) — 200, executedCommands=0
+POST {{baseUrl}}/api/v1/sensors/window
+Content-Type: application/json
+
+{"sensorId":"living-window","open":false}
+
+### Aceeași citire după închiderea ferestrei — 200, executedCommands=1, living-thermostat revine la 22.0 (comfort)
+POST {{baseUrl}}/api/v1/sensors/temperature
+Content-Type: application/json
+
+{"sensorId":"living-temperature","temperature":16.0}
+
+### Activează modul liniște (RESTRICTION pe living-light) — 200, {"ok":true,"enabled":true}
+POST {{baseUrl}}/api/v1/automation/quiet-mode
+Content-Type: application/json
+
+{"enabled":true}
+
+### Mișcare în modul liniște — 200, living-light rămâne oprit (suprimat)
+POST {{baseUrl}}/api/v1/sensors/motion
+Content-Type: application/json
+
+{"sensorId":"living-motion","motion":true}
+
+### Rearmează senzorul de mișcare — 200, living-light rămâne oprit
+POST {{baseUrl}}/api/v1/sensors/motion
+Content-Type: application/json
+
+{"sensorId":"living-motion","motion":false}
+
+### Dezactivează modul liniște — 200, {"ok":true,"enabled":false}
+POST {{baseUrl}}/api/v1/automation/quiet-mode
+Content-Type: application/json
+
+{"enabled":false}
+
+### Mișcare după dezactivarea modului liniște — 200, living-light se aprinde
+POST {{baseUrl}}/api/v1/sensors/motion
+Content-Type: application/json
+
+{"sensorId":"living-motion","motion":true}
+
+### Senzor de fereastră necunoscut — 404 UNKNOWN_DEVICE
+POST {{baseUrl}}/api/v1/sensors/window
+Content-Type: application/json
+
+{"sensorId":"missing","open":true}
+
+### Tip invalid pentru open — 400 INVALID_REQUEST
+POST {{baseUrl}}/api/v1/sensors/window
+Content-Type: application/json
+
+{"sensorId":"living-window","open":"true"}
+
+### Tip invalid pentru quiet-mode — 400 INVALID_REQUEST
+POST {{baseUrl}}/api/v1/automation/quiet-mode
+Content-Type: application/json
+
+{"enabled":"yes"}

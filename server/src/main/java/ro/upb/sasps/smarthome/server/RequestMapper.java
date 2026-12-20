@@ -23,6 +23,7 @@ import ro.upb.sasps.smarthome.contracts.SetLightPower;
 import ro.upb.sasps.smarthome.contracts.SetTargetTemperature;
 import ro.upb.sasps.smarthome.contracts.TemperatureMode;
 import ro.upb.sasps.smarthome.contracts.TemperatureReading;
+import ro.upb.sasps.smarthome.contracts.WindowReading;
 
 /** HTTP shape/type validation only; no inventory lookup or scene execution. */
 @Component
@@ -79,6 +80,25 @@ public final class RequestMapper {
     requireObject(node);
     exactFields(node, Set.of("sensorId", "temperature"));
     return new TemperatureReading(sensorId(node), temperature(node));
+  }
+
+  public WindowReading windowReading(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("sensorId", "open"));
+    String id = sensorId(node);
+    if (!node.get("open").isBoolean()) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, "open must be a boolean");
+    }
+    return new WindowReading(id, node.get("open").booleanValue());
+  }
+
+  public boolean quietMode(JsonNode node) {
+    requireObject(node);
+    exactFields(node, Set.of("enabled"));
+    if (!node.get("enabled").isBoolean()) {
+      throw new ApiException(ErrorCode.INVALID_REQUEST, "enabled must be a boolean");
+    }
+    return node.get("enabled").booleanValue();
   }
 
   private static String sensorId(JsonNode node) {

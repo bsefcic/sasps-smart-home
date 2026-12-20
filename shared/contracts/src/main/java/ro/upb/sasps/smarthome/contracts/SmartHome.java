@@ -11,6 +11,10 @@ public interface SmartHome {
 
   TemperatureResult reportTemperature(TemperatureReading reading);
 
+  WindowResult reportWindow(WindowReading reading);
+
+  void selectQuietMode(boolean enabled);
+
   /**
    * Executes a flat scene after validating every command, without partial effects on invalid input.
    */

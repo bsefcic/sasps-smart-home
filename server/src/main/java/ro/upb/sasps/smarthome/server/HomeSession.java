@@ -14,6 +14,8 @@ import ro.upb.sasps.smarthome.contracts.SmartHome;
 import ro.upb.sasps.smarthome.contracts.TemperatureMode;
 import ro.upb.sasps.smarthome.contracts.TemperatureReading;
 import ro.upb.sasps.smarthome.contracts.TemperatureResult;
+import ro.upb.sasps.smarthome.contracts.WindowReading;
+import ro.upb.sasps.smarthome.contracts.WindowResult;
 
 /** Neutral synchronization: one home per process, same policy for both variants. */
 @Service
@@ -58,6 +60,17 @@ public final class HomeSession {
     TemperatureResult result = home.reportTemperature(reading);
     requireSuccess(result.result());
     return new ExecutionResponse(true, result.executedCommands(), home.getSnapshot());
+  }
+
+  public synchronized ExecutionResponse reportWindow(WindowReading reading) {
+    WindowResult result = home.reportWindow(reading);
+    requireSuccess(result.result());
+    return new ExecutionResponse(true, result.executedCommands(), home.getSnapshot());
+  }
+
+  public synchronized QuietModeResponse selectQuietMode(boolean enabled) {
+    home.selectQuietMode(enabled);
+    return new QuietModeResponse(true, enabled);
   }
 
   public synchronized MemberView.ListResponse members(String requester) {
