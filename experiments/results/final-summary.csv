@@ -1,0 +1,19 @@
+id,tool,variant,model,effortRequested,effortReported,seconds,input,output,cached,calls,firstCached,filesModified,filesAdded,filesDeleted,linesAdded,linesDeleted,nightInOpenAPI,verify,originalVerify,testsPassed,testsReported,verdict
+R01,Codex,Baseline,gpt-6.3-astra,medium,medium,91.4,135759,2802,123922,9,8192,6,0,0,52,8,True,0,0,6,6,PASS
+R02,Codex,Patterns,gpt-6.3-astra,medium,medium,62.596,138375,1850,126921,9,8192,6,0,0,54,8,True,0,0,6,6,PASS
+R03,Codex,Baseline,gpt-6.3-astra,medium,medium,98.109,237517,2905,218780,12,8192,6,0,0,51,8,True,0,0,6,6,PASS
+R04,Codex,Patterns,gpt-6.3-astra,medium,medium,82.304,153816,2927,140104,9,8192,6,0,0,56,7,True,0,0,6,6,PASS
+R05,Codex,Baseline,gpt-6.3-astra,medium,medium,91.411,138236,2771,126019,9,8192,6,0,0,52,6,True,0,0,6,6,PASS
+R06,Codex,Patterns,gpt-6.3-astra,medium,medium,92.399,147573,2890,135211,9,8192,6,0,0,54,7,True,0,0,6,6,PASS
+R07,Claude Code,Patterns,claude-opus-5-5,medium,,97.12,730943,10424,682181,18,5626,7,0,0,119,5,True,0,0,6,6,PASS
+R08,Claude Code,Baseline,claude-opus-5-5,medium,,95.862,830385,11830,760178,15,5626,5,1,0,218,8,True,0,0,6,6,PASS
+R09,Claude Code,Patterns,claude-opus-5-5,medium,,86.097,830376,9190,752166,16,7583,7,0,0,180,8,True,0,0,6,6,PASS
+R10,Claude Code,Baseline,claude-opus-5-5,medium,,106.613,572067,10417,516490,17,7583,7,0,0,156,7,True,0,0,6,6,PASS
+R11,Claude Code,Patterns,claude-opus-5-5,medium,,89.02,869113,9546,792373,17,7623,7,0,0,168,9,True,0,0,6,6,PASS
+R12,Claude Code,Baseline,claude-opus-5-5,medium,,73.314,465616,8173,417097,12,7583,7,0,0,128,7,True,0,0,6,6,PASS
+R13,Antigravity Gemini,Baseline,gemini-4-neon-medium,medium,,89.704,66706,8268,378981,11,0,7,0,0,151,7,True,0,0,6,6,PASS
+R14,Antigravity Gemini,Patterns,gemini-4-neon-medium,medium,,123.989,74834,9322,566474,15,0,8,0,0,159,7,True,0,0,6,6,PASS
+R15,Antigravity Gemini,Baseline,gemini-4-neon-medium,medium,,115.832,69790,8025,410161,12,0,7,0,0,120,7,True,0,0,6,6,PASS
+R16,Antigravity Gemini,Patterns,gemini-4-neon-medium,medium,,103.755,66166,8386,400223,12,0,7,0,0,137,5,True,0,0,6,6,PASS
+R17,Antigravity Gemini,Baseline,gemini-4-neon-medium,medium,,120.896,66493,8509,468950,15,0,7,0,0,139,7,True,0,0,6,6,PASS
+R18,Antigravity Gemini,Patterns,gemini-4-neon-medium,medium,,129.124,80207,9687,635733,17,0,7,0,0,138,7,True,0,0,6,6,PASS

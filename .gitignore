@@ -11,3 +11,5 @@ experiments/workspaces/
 experiments/results/patches/
 experiments/results/pilot-results.jsonl
 benchmarks/output/
+
+__pycache__/

@@ -1,0 +1,7 @@
+id,variant,calls,input,output,cached,firstCached
+R13,Baseline,11,66706,8268,378981,0
+R14,Patterns,15,74834,9322,566474,0
+R15,Baseline,12,69790,8025,410161,0
+R16,Patterns,12,66166,8386,400223,0
+R17,Baseline,15,66493,8509,468950,0
+R18,Patterns,17,80207,9687,635733,0

@@ -87,6 +87,10 @@ React nu este implementat și nu este necesar pentru S1–S2. Îl putem conecta 
 
 Structură Java standard: src/main/java, src/test/java și src/test/resources. Nu partajăm logica de execuție/scenarii între engines.
 
+## Experimentul AI final · S3-01 și S3-02
+
+[Promptul original pentru modul de noapte](experiments/final/PROMPT.md) · [Cum repeți experimentul](docs/experiment-ai.md) · [Rezultatele celor 18 rulări](experiments/results/final-summary.md)
+
 ## Verificări
 
 Matricea comună pentru ambele engines și limitele guard-ului arhitectural sunt descrise în [docs/testing.md](docs/testing.md).
